@@ -1,4 +1,6 @@
-# PVP (Project-Visual-Programming) is a desktop app for building software from cards. Users assemble an app from a library of 209 reviewed cards. They do not write code. Generation produces a Python project and needs the user's own AWS Bedrock API key.
+# Visual-Programming_VPP
+
+PVP (Project-Visual-Programming) is a desktop app for building software from cards. Users assemble an app from a library of 209 reviewed cards. They do not write code. Generation produces a Python project and needs the user's own AWS Bedrock API key. Python templates for every card are in `card_templates/`.
 
 # Features
 
@@ -13,10 +15,6 @@ Generate. A confirm window opens first. If something is missing, a second window
 Python templates. Each card has a tested Python template. The app builds the card code files and main.py itself, and calls the model only for gaps.
 Bedrock settings and sign-in. Users enter their own key, choose from 22 regions with an "Auto" option, and pick from 86 text models. With local sign-in, the key is saved encrypted. Without sign-in, it stays in memory.
 Results: an estimated 0 model tokens for the order-line task, against about 982 for the vibeCoding baseline. Request input fell about 50%. All figures are estimates (characters divided by 4).
-
-# Visual-Programming_VPP
-
-A card-based visual programming app (Electron). Build a program by placing and linking cards; Python templates for every card are in `card_templates/`.
 
 ## Run
 
