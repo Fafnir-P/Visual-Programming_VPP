@@ -1,3 +1,19 @@
+# PVP (Project-Visual-Programming) is a desktop app for building software from cards. Users assemble an app from a library of 209 reviewed cards. They do not write code. Generation produces a Python project and needs the user's own AWS Bedrock API key.
+
+# Features
+
+Card library. 209 cards in 8 categories: UI, backend, data, logic, triggers, integrations, AI, and output. A collapsible sidebar offers category filters and search.
+Select, drag, link. Click a card to select it and drag it on the canvas. To link, press on a port, drag, and release. The line snaps to the nearest port of the opposite type.
+Typed ports. Each card has input and output ports in 10 colour classes. Only matching colours connect. A wrong link is refused with a clear message that names both cards and the broken rule.
+Start and End cards. A Start card is on the canvas by default. End cards close a flow.
+Run order. An Order tab lets users set the order of cards.
+Flow chart. A chart on the right shows the app's flow. Code draws it, with no AI.
+Plain titles and hover cards. Each card has an easy title and a one-line summary. Hover for 2 seconds and an enlarged card explains it in technical language.
+Generate. A confirm window opens first. If something is missing, a second window lists where and what: an unlinked required input, no Start, or no End. The user can go back or generate anyway.
+Python templates. Each card has a tested Python template. The app builds the card code files and main.py itself, and calls the model only for gaps.
+Bedrock settings and sign-in. Users enter their own key, choose from 22 regions with an "Auto" option, and pick from 86 text models. With local sign-in, the key is saved encrypted. Without sign-in, it stays in memory.
+Results: an estimated 0 model tokens for the order-line task, against about 982 for the vibeCoding baseline. Request input fell about 50%. All figures are estimates (characters divided by 4).
+
 # Visual-Programming_VPP
 
 A card-based visual programming app (Electron). Build a program by placing and linking cards; Python templates for every card are in `card_templates/`.
