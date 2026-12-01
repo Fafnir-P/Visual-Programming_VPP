@@ -1,0 +1,8 @@
+logic: APPROVED
+integrations: APPROVED
+navigation: APPROVED
+Round-1 fixes (136, 145, 186, 189, 191, 203, 204, 208) re-checked against the template code; all now match.
+Script check on the current logic.tsv, integrations.tsv, navigation.tsv: easy <=28, summary <=100, ends ".", no 4.3 jargon word; no easy title repeats across all final_check/texts/*.tsv. No failures.
+Code read: logic (field_validation, cross_field_rules, business_rules, conditional_display_rules, safety_checks), integrations (names and docstrings, plus revised cards), navigation (screen_navigation, reports, export_and_print).
+Not checked: full code of integrations cards 172-188, 190 beyond docstrings (round 1 cleared them); no card needs a change.
+Optional, no change required: 154 skips the stop for a single item by default (count 1); the summary is still fair.

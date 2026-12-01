@@ -1,0 +1,8 @@
+ui: APPROVED
+backend_a: CHANGES NEEDED
+042: "such as a letter and a running number" does not match the code (prefix text like ORD or INV, a dash, then a counter; default prefix is ID) -> Make a New ID Code | Gives each new entry its own code, such as ORD-1, then ORD-2.
+054: grammar "gives you them as a list" is broken -> List One Detail Per Entry | Takes one detail from every entry and gives them to you as a list.
+Checked: ui 001-034 all pass. Revised 022, 025, 032 now match code (show_records_table sortable flag default off; show_detail_view shows the listed section fields).
+Checked: revised 043 (code returns text after the @), 052 (flags numbers below min or above max, and non-numbers) match code.
+Mechanical script over all 209 rows in final_check/texts/*.tsv: no easy title over 28, no summary over 100, all summaries one sentence ending ".", no 4.3 jargon word, no repeated easy title.
+Other ui and backend_a cards (035-041, 044-051, 053, 055-068): no problem found.

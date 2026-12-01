@@ -1,0 +1,166 @@
+{
+ "tokensAreEstimates": "chars/4",
+ "cases": {
+  "orderline_typical": {
+   "cards": 11,
+   "textChars": 318,
+   "hasLinksLine": true,
+   "bodyBytes": 586,
+   "systemTokens": 35,
+   "textTokens": 80,
+   "inputTokens": 115,
+   "outputExpected": 40,
+   "outputReserved": 60,
+   "tokensExpected": 155,
+   "tokensWorst": 175,
+   "buildInputPlusFallbackMs": 0.046,
+   "appDialogLine": "Sending one small request, about 175 tokens.",
+   "text": "Steps: 1 Start the app; 2 Ask for a short text; 3 Remove extra spaces; 4 Change capital letters; 5 Check a detail is filled in; 6 Ask for a number; 7 Ask for a number; 8 Do math on two numbers; 9 Show money nicely; 10 Make a summary record; 11 Finish the app\nLinks: 1>2; 2>3; 3>4; 4>5; 5>10; 6>8; 7>8; 8>9; 9>10; 10>11"
+  },
+  "graph23_typical": {
+   "cards": 23,
+   "textChars": 518,
+   "hasLinksLine": false,
+   "bodyBytes": 785,
+   "systemTokens": 35,
+   "textTokens": 130,
+   "inputTokens": 165,
+   "outputExpected": 40,
+   "outputReserved": 60,
+   "tokensExpected": 205,
+   "tokensWorst": 225,
+   "buildInputPlusFallbackMs": 0.042,
+   "appDialogLine": "Sending one small request, about 225 tokens.",
+   "text": "Steps: 1 Start the app; 2 Ask for a short text; 3 Remove extra spaces; 4 Change capital letters; 5 Swap words in a field; 6 Remove extra spaces; 7 Ask for a number; 8 Ask for a number; 9 Do math on two numbers; 10 Round a number; 11 Show money nicely; 12 Ask for a number; 13 Ask for a number; 14 Do math on two numbers; 15 Add or take off percent; 16 Round a number; 17 Show money nicely; 18 Ask for a number; 19 Ask for a number; 20 Find percent change; 21 Round a number; 22 Make a summary record; 23 Finish the app"
+  },
+  "cap_hit_11_cards_long_titles": {
+   "cards": 11,
+   "textChars": 548,
+   "hasLinksLine": true,
+   "bodyBytes": 816,
+   "systemTokens": 35,
+   "textTokens": 137,
+   "inputTokens": 172,
+   "outputExpected": 40,
+   "outputReserved": 60,
+   "tokensExpected": 212,
+   "tokensWorst": 232,
+   "buildInputPlusFallbackMs": 0.019,
+   "appDialogLine": "Sending one small request, about 232 tokens.",
+   "text": "Steps: 1 Do the very long careful step number 1 n; 2 Do the very long careful step number 2 n; 3 Do the very long careful step number 3 n; 4 Do the very long careful step number 4 n; 5 Do the very long careful step number 5 n; 6 Do the very long careful step number 6 n; 7 Do the very long careful step number 7 n; 8 Do the very long careful step number 8 n; 9 Do the very long careful step number 9 n; 10 Do the very long careful step number 10; 11 Do the very long careful step number 11\nLinks: 1>2; 2>3; 3>4; 4>5; 5>6; 6>7; 7>8; 8>9; 9>10; 10>11"
+  },
+  "cap_hit_20_cards_long_titles": {
+   "cards": 20,
+   "textChars": 599,
+   "hasLinksLine": false,
+   "bodyBytes": 866,
+   "systemTokens": 35,
+   "textTokens": 150,
+   "inputTokens": 185,
+   "outputExpected": 40,
+   "outputReserved": 60,
+   "tokensExpected": 225,
+   "tokensWorst": 245,
+   "buildInputPlusFallbackMs": 0.033,
+   "appDialogLine": "Sending one small request, about 245 tokens.",
+   "text": "Steps: 1 Do the very long careful step number 1 n; 2 Do the very long careful step number 2 n; 3 Do the very long careful step number 3 n; 4 Do the very long careful step number 4 n; 5 Do the very long careful step number 5 n; 6 Do the very long careful step number 6 n; 7 Do the very long careful step number 7 n; 8 Do the very long careful step number 8 n; 9 Do the very long careful step number 9 n; 10 Do the very long careful step number 10; 11 Do the very long careful step number 11; 12 Do the very long careful step number 12; 13 Do the very long careful step number 13; ... and 7 more steps"
+  },
+  "large_200_cards_steps_only": {
+   "cards": 200,
+   "textChars": 557,
+   "hasLinksLine": false,
+   "bodyBytes": 824,
+   "systemTokens": 35,
+   "textTokens": 140,
+   "inputTokens": 175,
+   "outputExpected": 40,
+   "outputReserved": 60,
+   "tokensExpected": 215,
+   "tokensWorst": 235,
+   "buildInputPlusFallbackMs": 0.151,
+   "appDialogLine": "Sending one small request, about 235 tokens.",
+   "text": "Steps: 1 Do the very long careful step number 1 n; 2 Do the very long careful step number 2 n; 3 Do the very long careful step number 3 n; 4 Do the very long careful step number 4 n; 5 Do the very long careful step number 5 n; 6 Do the very long careful step number 6 n; 7 Do the very long careful step number 7 n; 8 Do the very long careful step number 8 n; 9 Do the very long careful step number 9 n; 10 Do the very long careful step number 10; 11 Do the very long careful step number 11; 12 Do the very long careful step number 12; ... and 188 more steps"
+  },
+  "large_200_cards_short_titles": {
+   "cards": 200,
+   "textChars": 600,
+   "hasLinksLine": false,
+   "bodyBytes": 867,
+   "systemTokens": 35,
+   "textTokens": 150,
+   "inputTokens": 185,
+   "outputExpected": 40,
+   "outputReserved": 60,
+   "tokensExpected": 225,
+   "tokensWorst": 245,
+   "buildInputPlusFallbackMs": 0.104,
+   "appDialogLine": "Sending one small request, about 245 tokens.",
+   "text": "Steps: 1 Step number 1; 2 Step number 2; 3 Step number 3; 4 Step number 4; 5 Step number 5; 6 Step number 6; 7 Step number 7; 8 Step number 8; 9 Step number 9; 10 Step number 10; 11 Step number 11; 12 Step number 12; 13 Step number 13; 14 Step number 14; 15 Step number 15; 16 Step number 16; 17 Step number 17; 18 Step number 18; 19 Step number 19; 20 Step number 20; 21 Step number 21; 22 Step number 22; 23 Step number 23; 24 Step number 24; 25 Step number 25; 26 Step number 26; 27 Step number 27; 28 Step number 28; 29 Step number 29; 30 Step number 30; 31 Step number 31; ... and 169 more steps"
+  }
+ },
+ "mock": [
+  {
+   "label": "normal",
+   "ok": true,
+   "attempts": 1,
+   "fetchCalls": 1,
+   "bytesSent": 586,
+   "usage": {
+    "input": 115,
+    "output": 20
+   },
+   "sentenceChars": 83
+  },
+  {
+   "label": "one 503 then ok (retry)",
+   "ok": true,
+   "attempts": 2,
+   "fetchCalls": 2,
+   "bytesSent": 1172,
+   "usage": {
+    "input": 115,
+    "output": 20
+   },
+   "sentenceChars": 83
+  }
+ ],
+ "flow": {
+  "100_cards_150_links": {
+   "medianMs": 0.689,
+   "maxMs": 0.917,
+   "runs": 20,
+   "budgetMs": 8
+  },
+  "200_cards_300_links": {
+   "medianMs": 1.3,
+   "maxMs": 1.661,
+   "runs": 20,
+   "budgetMs": 20
+  },
+  "orderline11": {
+   "medianMs": 0.125
+  },
+  "graph23": {
+   "medianMs": 0.257
+  }
+ },
+ "baselines": {
+  "orderline_in_plus_out_median": 982.5,
+  "order_batch_20card_in_plus_out": 1521,
+  "source": "final_check/measure2_vibe.json"
+ },
+ "shares": {
+  "orderline_typical_expected": 15.8,
+  "orderline_typical_worst_reserved": 17.8,
+  "orderline_typical_with_retry_worst": 35.6,
+  "graph23_typical_expected_vs_big20": 13.5,
+  "graph23_typical_worst_vs_big20": 14.8,
+  "graph23_typical_retry_worst_vs_big20": 29.6,
+  "cap_hit_11_worst_vs_orderline": 23.6,
+  "cap_hit_11_expected_vs_orderline": 21.6,
+  "cap_hit_20_worst_vs_big20": 16.1,
+  "cap_hit_20_expected_vs_big20": 14.8,
+  "cap_hit_20_retry_worst_vs_big20": 32.2,
+  "large200_worst_vs_big20": 15.5
+ }
+}

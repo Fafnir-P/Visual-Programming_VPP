@@ -1,0 +1,20 @@
+REAL BEDROCK SUMMARY TEST 3  (key shown as ***; never written anywhere)
+
+RESULT: FAILED. Both calls returned HTTP 403. No sentence, no real token counts.
+
+Key shape (not printed): length 3572 (raw and trimmed equal, no surrounding or inner whitespace), starts with ABSK: NO.
+  The new key is long but does not start with ABSK, so it is likely not a Bedrock API key (maybe another credential type).
+
+Calls made: 2 of 3 allowed. REST Converse, Authorization: Bearer ***, region us-east-1, via final_check/bedrock_real_test.js (ai_summary.js, order-line graph).
+  1. global.anthropic.claude-haiku-5-5  -> HTTP 403 (http_403), 272 ms, 1 attempt
+  2. global.anthropic.claude-sonnet-5-5 -> HTTP 403 (http_403), 78 ms, 1 attempt
+Stopped: same 403 as tests 1 and 2 (key rejected). ai_summary.js returns only the code, not the response body.
+
+Not done: real tokens, real share vs 20% line, Electron run, screenshot final_check/shots/bedrock_real.png.
+  Estimate only (meter.js, chars/4): input 115, with 60 reserved output 175, share 175/1090 = 16.1%.
+No edit to main.js or any code. Node tests not re-run (nothing changed).
+
+Key leak check: searched project files (excluding node_modules, .git) for the first 12 chars and a 16-char middle slice of the key: 0 hits.
+
+To retry: create a Bedrock API key in AWS console (Bedrock > API keys; starts with ABSK), put it in C:\Users\Leyang\bedrock_key.txt.txt, run
+  node final_check\bedrock_real_test.js

@@ -1,0 +1,34 @@
+001	Ask for a short text	Shows a box where the user types a short answer, like a name.
+002	Ask for a long text	Shows a big box where the user types several lines, like a note.
+003	Ask for a number	Shows a box where the user types a number, like how many.
+004	Choose a date	Shows a calendar where the user picks a day.
+005	Choose a time	Shows a clock where the user picks an hour and minutes.
+006	Ask for an email address	Shows a box for an email address and warns if it looks wrong.
+007	Ask for a phone number	Shows a box where the user types a phone number.
+008	Ask for a money amount	Shows a box where the user types a price, like 12.50.
+009	Choose a date range	Shows a calendar where the user picks a first day and a last day.
+010	Pick from a drop-down list	Shows a list that opens on a click so the user picks one item.
+011	Tick several items	Shows a list with boxes so the user can tick as many items as wanted.
+012	Pick one of a few	Shows all choices at once so the user picks exactly one.
+013	Tick a yes or no box	Shows one box the user ticks for yes or clears for no.
+014	Search and pick from a list	Shows a long list that shrinks as the user types, then lets them pick one.
+015	Give a star rating	Shows stars so the user can rate something from one to five.
+016	Place items in a grid	Shows other cards in neat rows and columns.
+017	Group items in a box	Shows other cards one under another inside a box with a title.
+018	Split into tabs	Shows one group of cards at a time, and the user clicks a tab to switch.
+019	Place items side by side	Shows other cards next to each other in columns.
+020	Fold and unfold a section	Shows a section the user can hide or show by clicking its title.
+021	Name the app window	Sets the name shown at the top of the app window.
+022	Show a table	Shows rows of data in a table, and can let the user sort by column.
+023	Show a simple list	Shows each record as one line in a list.
+024	Show one record as a card	Shows the details of one record as a small card with labels.
+025	Show full details	Shows chosen details of one record, grouped in sections with titles.
+026	Show a colored status tag	Shows a small colored tag with a word like pending or shipped.
+027	Show a barcode	Shows a barcode picture made from a product code.
+028	Add a button	Shows a button the user clicks to start something.
+029	Add an on-off switch	Shows a switch the user slides to turn something on or off.
+030	Add a slider	Shows a slider the user drags to pick a value.
+031	Pick a file	Lets the user browse the computer and pick a file.
+032	Ask before going on	Asks the user to say yes or cancel before something happens.
+033	Show a notice	Shows a message box for good news, a warning or a problem, which the user can close.
+034	Show a progress bar	Shows a bar that fills while a long job is running.

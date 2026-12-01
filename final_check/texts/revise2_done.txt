@@ -1,0 +1,6 @@
+Revise round 2, backend_a.tsv (only file edited)
+042: Make a New ID Code | Gives each new entry its own code, such as ORD-1, then ORD-2.
+     Matches the code per review2_A.txt (prefix text, a dash, a counter; default prefix ID).
+054: List One Detail Per Entry | Takes one detail from every entry and gives them to you as a list.
+Script check over all tsv in final_check/texts: 209 rows, format NNN<TAB>easy<TAB>short, easy <=28, short <=100, ends ".", easy titles unique, 0 problems. No 4.3 jargon word in the two new rows.
+Not done: did not re-open the 042 template source myself; relied on the review's reading.

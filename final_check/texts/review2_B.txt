@@ -1,0 +1,5 @@
+backend_b: APPROVED
+data: APPROVED
+Checked: all 15 round-1 fixes applied (backend_b 074, 075, 080, 088, 089, 093, 097; data 116, 129) and now match the template code (097 is_blank -> default; 129 returns only can_delete; 088/089/093 have no_match output; 080 uses the app clock).
+Script check on all 65 rows (backend_b 34, data 31): easy <=28, summary <=100, one sentence ending ".", no 4.3 jargon word, easy titles unique (case-insensitive) across all 9 final_check/texts/*.tsv. No failures.
+Minor, no change needed: 129 only blocks when the other table's column is marked protect_delete; the summary is still true.

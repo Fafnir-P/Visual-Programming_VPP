@@ -1,0 +1,27 @@
+F2.4 hover 2s opens large card | FAIL | closed at 1.5s=true; opened after ~7113 ms; text(411 chars)="×Calculate Percentage Of TotalFind share of total - Backend Processing / CalculationsWhat it doesDivides a value by a sum and expresses the result as a percentage.Inputsvalue: Number, bluetotal: Number, blueOutputspercentage: Number, blue, optional, several li"
+F2 placement/opacity (manual criterion) | PASS | {"l":332,"t":250,"r":638,"b":723,"iw":1400,"ih":900,"bg":"rgb(255, 255, 255)","op":"1","z":"60"}
+F2.8 mouse leaves closes (300 ms grace) | FAIL | open at +150ms=true; closed at +650ms=false
+F2.6/F2.8 Esc closes | PASS | open before=true; after Esc=false
+Tab reaches a canvas card | PASS | after 1 Tab presses focus is {"cls":"card","id":"","key":"node:node_1","title":"App Start","tag":"DIV"}
+F2.6 ? opens card of focused card at once | PASS | open before ?=false; after ? =true; text="×App StartStart the app - Triggers / Orchestration / Start and EndWhat it doesTh"; Esc then open=false
+F2.6 F1 opens card of focused card at once | PASS | after F1 open=true; closed after Esc=true
+F2.6 keyboard focus 2 s opens card | FAIL | open after focus rest 2.4 s = false (focus=Enter Number)
+F2.12 hover switch off = no hover card | PASS | state after click={"checked":false,"st":false,"delayDisabled":true}; card opened after 2.6 s hover=false
+F2.12 delay 0.5 s works | FAIL | setting {"v":"0.5","ms":500,"en":true}; opened after ~6473 ms
+F2.12 delay 4 s works | FAIL | setting {"v":"4","ms":4000,"en":true}; closed at 3 s=true; opened after ~9269 ms
+F2.12 bad delay snaps back | PASS | 99 -> {"v":"4","ms":4000,"en":true}; abc -> {"v":"4","ms":4000,"en":true}
+F2.12 setting persists after restart | NOT RUN | wp5_notes: kept in memory only; not restarted here
+F2.9 render()/select while open keeps card open | PASS | open before=true; after selectNode+render()=true
+F2.5/F2.8 real click on the card selects it and closes the large card | PASS | open after click=false; selected=node_5
+F2.5 drag cancels pending timer | FAIL | moved card to {"x":120,"y":160} (was 40,120); card open during drag=true; open 2.6 s after release with mouse resting on the card=true
+F2.8 drag start closes an open card | FAIL | open before=false; open while dragging=true
+F2.4 sidebar item hover 2 s opens card | FAIL | item=Enter Text; open=false; text starts "×Enter NumberAsk for a number - UI / Interface / Form Inputs"
+drag | FAIL | cdp timeout Input.dispatchMouseEvent
+flow update | FAIL | Error: js timeout
+    at Timeout._onTimeout (C:\Users\Leyang\Desktop\VISUAL_PROGRAMMING_PROJECT\final_check\ui_check2\run_check.js:63:122)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+flow click/list | FAIL | Error: Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.
+F3.1/F3.3 Generate dialog without key: fallback sentence labelled not AI, Continue enabled | PASS | at open {"dlg":"confirmDialog","text":"This program has 7 steps. It starts with Ask for a number, then Ask for a number and 3 more steps, and ends with Show money nicely.","label":"Written by the app, not AI (no API key)","tokens":"Nothing is sent.","cont":false}; after 0.6 s {"dlg":"confirmDialog","text":"This program has 7 steps. It starts with Ask for a number, then Ask for a number and 3 more steps, and ends with Show money nicely.","label":"Written by the app, not AI (no API key)","tokens":"Nothing is sent.","cont":false}
+F3.2 With API key: asking/AI label/retry/abandoned/cache | NOT RUN | no real Bedrock key or network allowed; only no-key path exercised through real preload/main
+F3.2 Esc closes Generate dialog | PASS | open dialog after Esc: null

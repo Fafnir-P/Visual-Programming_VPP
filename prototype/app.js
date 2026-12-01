@@ -18,7 +18,10 @@ const state = {
         tab: 'catalog',       // 'catalog' | 'order' | 'model'
         messagesOpen: false,
         category: 'all',      // category id or 'all'
-        search: ''
+        search: '',
+        flowOpen: true,
+        hoverEnabled: true,   // explain card on hover (Model tab)
+        hoverDelayMs: 2000
     }
 };
 
@@ -38,6 +41,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initAuthUI();
     initializePortUI();
     initializeIssuesDialog();
+    initializeRightColumn();
+    initializeExplain();
+    initializeSummaryDialog();
     addStartCard();
     render();
 });
@@ -53,6 +59,9 @@ function initializeEventListeners() {
 
     // Keyboard events
     document.addEventListener('keydown', handleKeyDown);
+
+    // Hand the API key to the main process once the user finishes editing it (summary call)
+    document.getElementById('bedrockApiKeyInput').addEventListener('change', syncAIKey);
 
     // Mouse move for drag and edge draft
     document.addEventListener('mousemove', handleDocumentMouseMove);
@@ -166,6 +175,7 @@ function mouseToCanvas(event) {
 }
 
 function beginDraft(nodeID, portID, portType, event) {
+    cancelExplain('pointerdown');
     const pt = mouseToCanvas(event);
     const node = state.nodes.get(nodeID);
     const startPort = findPort(node, portType, portID);
@@ -328,6 +338,7 @@ let dragState = null;  // { nodeID, startX, startY, nodeStartX, nodeStartY, hasM
 function startDrag(nodeID, event) {
     const node = state.nodes.get(nodeID);
     if (!node) return;
+    cancelExplain('dragstart');
 
     const start = mouseToCanvas(event);
     dragState = {
@@ -384,6 +395,7 @@ function endDrag() {
 // ============================================================================
 
 function handleCanvasMouseDown(event) {
+    cancelExplain('pointerdown');
     if (event.target.id === 'canvas') {
         deselectAll();
     }
@@ -434,6 +446,8 @@ function isEditingTarget(el) {
 }
 
 function handleKeyDown(event) {
+    // The explain card gets ?, F1 and Esc first (it ignores keys typed in fields, except Esc)
+    if (explainHandle && !document.querySelector('dialog[open]') && explainHandle.handleKey(event)) return;
     if (event.key === 'Escape') {
         if (!document.getElementById('toast').hidden) {
             hideToast();   // Escape closes a refusal message first
@@ -473,6 +487,7 @@ function render() {
     renderOrderList();
     renderStatus();
     renderSettingsPanel();
+    scheduleFlow();
 }
 
 // Settings panel: one field per setting of the selected card. Values go to node.config (and from there
@@ -485,12 +500,13 @@ function renderSettingsPanel() {
     if (!node || !t || !t.settings.length) {
         panel.hidden = true;
         panel.dataset.node = '';
+        panel.dataset.dismissed = '';
         return;
     }
-    panel.hidden = false;
+    panel.hidden = panel.dataset.dismissed === node.id;   // "Hide" keeps it away until another card is picked
     if (panel.dataset.node === node.id) return;
     panel.dataset.node = node.id;
-    document.getElementById('settingsTitle').textContent = node.title + ' settings';
+    document.getElementById('settingsTitle').textContent = cardEasyTitle(node.title) + ' settings';
     const box = document.getElementById('settingsFields');
     box.textContent = '';
     const current = nodeSettings(node, t);
@@ -548,6 +564,10 @@ function renderSettingsPanel() {
 function renderCards() {
     const canvas = document.getElementById('canvas');
 
+    // A rebuilt card loses keyboard focus: remember which card had it and give it back
+    const active = document.activeElement;
+    const focusID = active && active.dataset && canvas.contains(active) && active.classList.contains('card') ? active.dataset.nodeId : null;
+
     // Clear existing cards
     canvas.innerHTML = '';
 
@@ -556,6 +576,10 @@ function renderCards() {
         const cardEl = createCardElement(node);
         canvas.appendChild(cardEl);
     });
+    if (focusID) {
+        const again = canvas.querySelector('[data-node-id="' + focusID + '"]');
+        if (again) again.focus({ preventScroll: true });
+    }
 }
 
 function createCardElement(node) {
@@ -565,6 +589,9 @@ function createCardElement(node) {
         card.classList.add('selected');
     }
     card.setAttribute('data-node-id', node.id);
+    card.tabIndex = 0;
+    card.setAttribute('data-explain-key', 'node:' + node.id);
+    card.setAttribute('data-explain-title', node.title);
     card.style.left = `${node.x}px`;
     card.style.top = `${node.y}px`;
 
@@ -579,7 +606,8 @@ function createCardElement(node) {
 
     const title = document.createElement('span');
     title.className = 'card-title';
-    title.textContent = node.title;
+    title.textContent = cardEasyTitle(node.title);
+    title.setAttribute('title', node.title);   // the technical name
     header.appendChild(title);
 
     const badge = document.createElement('span');
@@ -595,6 +623,15 @@ function createCardElement(node) {
     catEl.className = 'card-cat';
     catEl.textContent = cat ? cat.label : '';
     card.appendChild(catEl);
+
+    // One plain sentence about what the card does
+    const shortText = cardShortText(node.title);
+    if (shortText) {
+        const shortEl = document.createElement('div');
+        shortEl.className = 'card-short';
+        shortEl.textContent = shortText;
+        card.appendChild(shortEl);
+    }
 
     // Header ports: Start (in) and Done (out) control ports, on every card except triggers
     const headerPorts = { input: [], output: [] };
@@ -628,6 +665,12 @@ function createCardElement(node) {
 
     // Card mousedown for drag/select
     card.addEventListener('mousedown', (e) => handleCardMouseDown(node.id, e));
+    card.addEventListener('keydown', (e) => {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            selectNode(node.id);
+        }
+    });
 
     return card;
 }
@@ -990,7 +1033,10 @@ function renderCategoryFilters() {
 function getVisibleCatalog() {
     return CATALOG.filter(card => {
         if (state.ui.category !== 'all' && card.category !== state.ui.category) return false;
-        if (state.ui.search && !card.title.toLowerCase().includes(state.ui.search)) return false;
+        if (state.ui.search) {
+            const hay = (card.title + ' ' + (card.easy || '') + ' ' + (card.short || '')).toLowerCase();
+            if (!hay.includes(state.ui.search)) return false;
+        }
         return true;
     });
 }
@@ -1016,26 +1062,37 @@ function renderCatalog() {
         li.className = 'catalog-item';
         li.draggable = true;
         li.setAttribute('data-catalog-id', card.id);
+        li.tabIndex = 0;
+        li.setAttribute('data-explain-key', 'cat:' + card.id);
+        li.setAttribute('data-explain-title', card.title);
 
+        // Three lines: plain title, one sentence, technical name
+        const text = document.createElement('div');
+        text.className = 'item-text';
         const title = document.createElement('span');
         title.className = 'item-title';
-        title.textContent = card.title;
-        li.appendChild(title);
-
-        const cat = document.createElement('span');
-        cat.className = 'item-cat';
-        cat.textContent = card.id.replace('catalog_', '#');
-        li.appendChild(cat);
+        title.textContent = card.easy || card.title;
+        text.appendChild(title);
+        const short = document.createElement('span');
+        short.className = 'item-short';
+        short.textContent = card.short || '';
+        text.appendChild(short);
+        const tech = document.createElement('span');
+        tech.className = 'item-cat';
+        tech.textContent = card.title + ' \u00b7 ' + card.id.replace('catalog_', '#');
+        text.appendChild(tech);
+        li.appendChild(text);
 
         const add = document.createElement('button');
         add.type = 'button';
         add.className = 'mini-btn';
         add.textContent = 'Add';
-        add.setAttribute('aria-label', 'Add ' + card.title + ' to canvas');
+        add.setAttribute('aria-label', 'Add ' + (card.easy || card.title) + ' to canvas');
         add.addEventListener('click', () => addCardFromCatalog(card.id));
         li.appendChild(add);
 
         li.addEventListener('dragstart', (e) => {
+            cancelExplain('dragstart');
             e.dataTransfer.setData('application/x-catalog-id', card.id);
             e.dataTransfer.setData('text/plain', card.id);
             e.dataTransfer.effectAllowed = 'copy';
@@ -1128,7 +1185,8 @@ function renderOrderList() {
 
         const title = document.createElement('span');
         title.className = 'item-title';
-        title.textContent = node.title;
+        title.textContent = cardEasyTitle(node.title);
+        title.setAttribute('title', node.title);
         li.appendChild(title);
 
         if (conflicts.has(nodeID)) {
@@ -1145,7 +1203,7 @@ function renderOrderList() {
         up.className = 'mini-btn';
         up.textContent = '\u2191';
         up.disabled = index === 0;
-        up.setAttribute('aria-label', 'Move ' + node.title + ' up');
+        up.setAttribute('aria-label', 'Move ' + cardEasyTitle(node.title) + ' up');
         up.addEventListener('click', (e) => { e.stopPropagation(); moveOrder(nodeID, index - 1); });
         li.appendChild(up);
 
@@ -1154,7 +1212,7 @@ function renderOrderList() {
         down.className = 'mini-btn';
         down.textContent = '\u2193';
         down.disabled = index === state.order.length - 1;
-        down.setAttribute('aria-label', 'Move ' + node.title + ' down');
+        down.setAttribute('aria-label', 'Move ' + cardEasyTitle(node.title) + ' down');
         down.addEventListener('click', (e) => { e.stopPropagation(); moveOrder(nodeID, index + 1); });
         li.appendChild(down);
 
@@ -1214,24 +1272,96 @@ function renderStatus() {
 // GENERATE & CONFIRMATION DIALOG
 // ============================================================================
 
+// Generate click = consent to one small summary request (Visuallizer.md 3.8). The dialog opens at once;
+// "Yes, continue" stays disabled until a sentence shows (AI, cached, or built by the app).
+let summaryCache = createSummaryCache();
+let summaryCtx = null;     // the summary request behind the open dialog: {input, modelId, fallback, hasKey, cached, status, sentence, code, startedAt, pending, closed}
+// Always hand the current key to main before a summary. No "same as last time" skip:
+// main clears its key on login/register/logout, so a page-side copy of the last key goes stale.
+function syncAIKey() {
+    if (!window.vpAI) return Promise.resolve();
+    return window.vpAI.setKey(bedrockState.apiKey || '').catch(() => {});
+}
+
 function handleGenerateClick() {
     const dialog = document.getElementById('confirmDialog');
     const content = document.getElementById('confirmDialogContent');
-    
+    cancelExplain('dialog');
+    resetMeter();   // the meter starts here, so the summary call is counted too
+
     const conflicts = getOrderConflicts();
     let message = `You have ${state.nodes.size} card${state.nodes.size !== 1 ? 's' : ''} and ${state.edges.size} link${state.edges.size !== 1 ? 's' : ''}.`;
-    
+
     if (conflicts.size > 0) {
         message += `\n\nWarning: ${conflicts.size} card${conflicts.size !== 1 ? 's have' : ' has'} order conflicts with connected cards.`;
     }
-    
+
     message += '\n\n' + describeRequestSize();
     content.textContent = message;
     content.style.whiteSpace = 'pre-wrap';
-    
+
+    // Summary box
+    let input = 'Steps: none';
+    let fallback = 'This program has no steps.';
+    try {
+        const graph = serializeGraph();
+        input = buildSummaryInput(graph, FLOW_TEXTS);
+        fallback = fallbackSentence(graph, FLOW_TEXTS);
+    } catch (error) {
+        fallback = 'This program has ' + state.nodes.size + ' steps.';
+    }
+    const target = currentBedrockTarget();
+    const hasKey = !!(bedrockState.apiKey && window.vpAI && !target.error);
+    const cached = summaryCache.get(input, target.modelId);
+    summaryCtx = {
+        input: input, modelId: target.modelId, region: target.region, fallback: fallback,
+        hasKey: hasKey, cached: cached, status: hasKey && !cached ? 'asking' : 'idle',
+        sentence: '', code: '', startedAt: Date.now(), pending: hasKey && !cached, closed: false
+    };
+    renderSummaryBox();
     dialog.showModal();
+    if (summaryCtx.pending) askSummary(summaryCtx);
 }
 
+function renderSummaryBox() {
+    const c = summaryCtx;
+    if (!c) return;
+    const box = summaryBoxState({
+        hasKey: c.hasKey, cached: c.cached, status: c.status, sentence: c.sentence,
+        fallback: c.fallback, code: c.code, modelId: c.modelId
+    });
+    document.getElementById('summaryText').textContent = box.text;
+    document.getElementById('summaryLabel').textContent = box.label + (box.reason ? ' (' + box.reason + ')' : '');
+    document.getElementById('summaryTokens').textContent = summaryTokenLine(c.input, c.hasKey && !c.cached);
+    document.getElementById('confirmGenerateBtn').disabled = !box.continueEnabled;
+}
+
+async function askSummary(ctx) {
+    let res;
+    try {
+        await syncAIKey();
+        res = await window.vpAI.summary({ text: ctx.input, region: ctx.region, modelId: ctx.modelId });
+    } catch (error) {
+        res = { ok: false, code: 'offline' };
+    }
+    if (ctx.closed) return;   // Go back already counted this call as abandoned
+    ctx.pending = false;
+    const attempts = res && res.attempts > 1 ? res.attempts : 1;
+    for (let i = 1; i < attempts; i++) recordUsage({ purpose: 'summary' });   // an earlier try that failed: uncertain
+    if (res && res.ok && res.sentence) {
+        ctx.status = 'done';
+        ctx.sentence = res.sentence;
+        summaryCache.set(ctx.input, ctx.modelId, res.sentence);
+        const u = res.usage;
+        recordUsage(u ? { purpose: 'summary', input: u.input, output: u.output } : { purpose: 'summary' });
+    } else {
+        ctx.status = 'failed';
+        ctx.code = res && res.code ? res.code : 'offline';
+        if (ctx.code !== 'no_key' && ctx.code !== 'bad_request') recordUsage({ purpose: 'summary' });   // a sent call may still be billed
+    }
+    recordWait('summary', res && typeof res.waitMs === 'number' ? res.waitMs : Date.now() - ctx.startedAt);
+    renderSummaryBox();
+}
 // Size line for the first confirm dialog. Nothing is sent: this only builds the request and counts.
 // The input number is an ESTIMATE (about 4 characters per token); the output number is the reserve
 // (RESERVED_MAX_OUTPUT_TOKENS in bedrock.js), a ceiling and not a forecast.
@@ -1251,15 +1381,34 @@ function describeRequestSize() {
         return 'Token estimate not available: ' + error.message;
     }
 }
+// "Go back": stop the summary request, count it as abandoned, keep a sentence only if it already arrived.
 function handleCancelDialog() {
+    const c = summaryCtx;
+    if (c && c.pending) {
+        c.pending = false;
+        c.closed = true;
+        if (window.vpAI) window.vpAI.abort().catch(() => {});
+        recordUsage({ purpose: 'summary', status: 'abandoned' });
+        recordWait('summary', Date.now() - c.startedAt);
+    }
+    if (c) c.closed = true;
     const dialog = document.getElementById('confirmDialog');
-    dialog.close();
+    if (dialog.open) dialog.close();
+}
+
+function initializeSummaryDialog() {
+    // Esc is the same as Go back
+    document.getElementById('confirmDialog').addEventListener('cancel', (e) => {
+        e.preventDefault();
+        handleCancelDialog();
+    });
 }
 
 // Step 1 of generating: the user said the build is complete. If something is missing
 // (inputs with no link, a Start card that leads nowhere, no End card), a second window
 // says where and what, and asks again. Without problems the generation runs at once.
 function handleConfirmGenerate() {
+    if (summaryCtx) summaryCtx.closed = true;
     document.getElementById('confirmDialog').close();
     const issues = findGenerationIssues(state.nodes, state.edges, state.order);
     if (issues.length > 0) {
@@ -1334,8 +1483,7 @@ function runGeneration() {
         const built = buildDeterministicFiles();
         if (built.ok) {
             // No model call: the app assembled the project. Record that in the meter.
-            resetMeter();
-            recordUsage({ input: 0, output: 0, estimated: true, note: 'assembled by the app' });
+            recordUsage({ purpose: 'generation', input: 0, output: 0, estimated: true, note: 'assembled by the app' });
             state.project = built.files;
             reportNotice('assembled', 'cards.py and main.py were written by the app. Model tokens: 0 (estimate, ' + summary().note + ').');
         } else {
@@ -1349,4 +1497,195 @@ function runGeneration() {
     }
 
     renderStatus();
+}
+
+// ============================================================================
+// PLAIN TEXTS (easy title and one-sentence summary come from catalog.js)
+// ============================================================================
+
+// title -> {easy}: the shape flow.js and summary.js read
+const FLOW_TEXTS = (function () {
+    const map = {};
+    CATALOG.forEach(card => { map[card.title] = { easy: card.easy || card.title }; });
+    return map;
+})();
+
+const CATALOG_BY_TITLE = (function () {
+    const map = new Map();
+    CATALOG.forEach(card => map.set(card.title, card));
+    return map;
+})();
+
+function cardEasyTitle(title) {
+    const card = CATALOG_BY_TITLE.get(title);
+    return (card && card.easy) || title;
+}
+
+function cardShortText(title) {
+    const card = CATALOG_BY_TITLE.get(title);
+    return (card && card.short) || '';
+}
+
+// ============================================================================
+// RIGHT COLUMN: flow chart
+// ============================================================================
+
+let flowHandle = null;
+let flowRaf = 0;
+let flowBaseSig = null;
+let flowModel = null;
+let flowInnerCollapsed = false;
+
+function initializeRightColumn() {
+    const panel = document.getElementById('flowPanel');
+    try {
+        flowHandle = mountFlow(panel, {
+            onSelect: (nodeID) => focusNode(nodeID),
+            onCollapse: (collapsed) => {
+                flowInnerCollapsed = collapsed;
+                setFlowOpen(!collapsed);
+            }
+        });
+    } catch (error) {
+        showFlowError(error);
+    }
+    document.getElementById('flowToggle').addEventListener('click', () => setFlowOpen(!state.ui.flowOpen));
+    document.getElementById('settingsHide').addEventListener('click', () => {
+        const sp = document.getElementById('settingsPanel');
+        sp.dataset.dismissed = sp.dataset.node;
+        sp.hidden = true;
+    });
+    // Below 1100 px the column starts closed so the canvas keeps its room
+    setFlowOpen(window.innerWidth >= 1100);
+}
+
+function setFlowOpen(open) {
+    state.ui.flowOpen = open;
+    document.body.classList.toggle('flow-open', open);
+    const btn = document.getElementById('flowToggle');
+    btn.textContent = open ? 'Hide flow' : 'Show flow';
+    btn.setAttribute('aria-expanded', String(open));
+    if (open && flowInnerCollapsed) {
+        // The panel was hidden by its own button: open it again
+        const inner = document.querySelector('#flowPanel .flow-collapse');
+        if (inner) inner.click();
+    }
+    if (open) scheduleFlow();
+}
+
+function showFlowError(error) {
+    const el = document.getElementById('flowError');
+    el.textContent = 'Flow chart not available.';
+    el.hidden = false;
+    console.error('[flow]', error && error.message ? error.message : error);
+}
+
+// One pending frame at most: many render() calls in a row cause one flow update.
+function scheduleFlow() {
+    if (!flowHandle || flowRaf || !state.ui.flowOpen) return;
+    flowRaf = requestAnimationFrame(() => {
+        flowRaf = 0;
+        updateFlow();
+    });
+}
+
+// The model is rebuilt only when the graph signature changed (card positions are not part of it),
+// and the compile for gaps runs only then. A flow error never breaks the canvas.
+function updateFlow() {
+    try {
+        const graph = serializeGraph();
+        const issues = findGenerationIssues(state.nodes, state.edges, state.order);
+        const base = flowSignature(graph, issues, []);
+        if (base !== flowBaseSig || !flowModel) {
+            let gaps = [];
+            try {
+                const compiled = compileMainPy(graph);
+                gaps = compiled.ok ? [] : (compiled.gaps || []);
+            } catch (e) { gaps = []; }
+            flowModel = buildFlowModel(graph, FLOW_TEXTS, issues, gaps);
+            flowBaseSig = base;
+        }
+        flowHandle.render(flowModel, state.selectedNodeID);
+        document.getElementById('flowError').hidden = true;
+    } catch (error) {
+        showFlowError(error);
+    }
+}
+
+// ============================================================================
+// HOVER EXPLANATION
+// ============================================================================
+
+let explainHandle = null;
+const explainViewCache = new Map();
+
+// ExplainView (Visuallizer.md 3.4a) from CATALOG (ports, texts), CARD_TEMPLATES (settings) and EXPLAIN.
+function getExplainView(title) {
+    if (explainViewCache.has(title)) return explainViewCache.get(title);
+    const card = CATALOG_BY_TITLE.get(title);
+    if (!card) return null;
+    const t = (typeof CARD_TEMPLATES !== 'undefined' && CARD_TEMPLATES[title]) || { settings: [] };
+    const ex = (typeof EXPLAIN !== 'undefined' && EXPLAIN[title]) || {};
+    const cat = getCategory(card.category);
+    const port = (p, side) => {
+        const info = classInfo(p.cls);
+        return {
+            name: p.name, cls: p.cls, label: info.label, colour: info.colourName || '',
+            required: side === 'input' ? !p.optional : false, several: !!p.multi
+        };
+    };
+    const view = {
+        title: title,
+        easy: card.easy || title,
+        short: card.short || '',
+        category: cat ? cat.label : '',
+        group: card.group || '',
+        purpose: ex.purpose || card.description || '',
+        phase: ex.phase || '',
+        inputs: card.ports.inputs.filter(p => !p.implicit).map(p => port(p, 'input')),
+        outputs: card.ports.outputs.filter(p => !p.implicit).map(p => port(p, 'output')),
+        settings: (t.settings || []).map(s => ({ name: s.name, default: s.default, required: !!s.required })),
+        errors: ex.errors || [],
+        effects: ex.effects || [],
+        idempotent: ex.idempotent
+    };
+    explainViewCache.set(title, view);
+    return view;
+}
+
+function initializeExplain() {
+    try {
+        explainHandle = mountExplain(document.body, {
+            getExplain: getExplainView,
+            getSettings: () => ({ hoverEnabled: state.ui.hoverEnabled, hoverDelayMs: state.ui.hoverDelayMs }),
+            getCanvasRect: () => document.getElementById('canvasContainer').getBoundingClientRect(),
+            bindKeys: false    // handleKeyDown passes keys on, so Esc and Delete keep their order
+        });
+        explainHandle.wire([document.getElementById('catalogList'), document.getElementById('canvas')]);
+    } catch (error) {
+        explainHandle = null;
+        console.error('[explain]', error && error.message ? error.message : error);
+    }
+
+    // Model tab: hover switch and delay
+    const toggle = document.getElementById('hoverEnabled');
+    const delay = document.getElementById('hoverDelay');
+    toggle.checked = state.ui.hoverEnabled;
+    delay.value = String(state.ui.hoverDelayMs / 1000);
+    delay.disabled = !state.ui.hoverEnabled;
+    toggle.addEventListener('change', () => {
+        state.ui.hoverEnabled = toggle.checked;
+        delay.disabled = !toggle.checked;
+        cancelExplain('click');
+    });
+    delay.addEventListener('change', () => {
+        const s = parseFloat(delay.value);
+        const ok = isFinite(s) && s >= 0.5 && s <= 10;
+        state.ui.hoverDelayMs = ok ? Math.round(s * 1000) : state.ui.hoverDelayMs;
+        delay.value = String(state.ui.hoverDelayMs / 1000);   // a bad value snaps back to the last good one
+    });
+}
+
+function cancelExplain(reason) {
+    if (explainHandle) explainHandle.cancel(reason);
 }

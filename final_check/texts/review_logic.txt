@@ -1,0 +1,4 @@
+CHANGES NEEDED
+136: "set shape" is vague (card also takes a custom pattern) -> Check Detail Looks Right | You find out if a detail looks like an email, a phone number or a code.
+145: default allows the same day, so "comes before" is not fully true -> Check Start Is Before End | You find out if a start date is not later than an end date.
+Checked OK: 134,135,137-144,146-155 meaning matches template code; all titles <=28, all summaries <=100, one sentence, end with ".", no jargon-list word, titles unique within logic and against the other .tsv files. Minor, optional: 147 "reorder level" is a stock term, acceptable.

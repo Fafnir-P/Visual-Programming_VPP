@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const { promisify } = require('util');
 const { pathToFileURL } = require('url');
 const { createLockout } = require('./lockout');
+const aiSummary = require('./ai_summary');
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -15,6 +16,7 @@ const MAX_PASSWORD = 256;
 const MAX_KEY_LENGTH = 4096;
 
 const lockout = createLockout();
+const summaryService = aiSummary.createSummaryService();
 
 function isAppUrl(url) {
   return typeof url === 'string' && url.split(/[?#]/)[0] === APP_URL;
@@ -22,6 +24,7 @@ function isAppUrl(url) {
 
 let mainWindow = null;
 let currentUser = null; // lower-case account name, or null for a guest
+let aiKey = ''; // key for the summary call: kept in memory here, never sent to the page
 
 // ---------------------------------------------------------------------------
 // Local storage (accounts and encrypted keys live in the per-user app folder)
@@ -92,6 +95,7 @@ async function registerAccount(username, password) {
   users.items.push({ name, salt: salt.toString('base64'), hash: hash.toString('base64') });
   writeStore('accounts.json', users);
   currentUser = name;
+  aiKey = '';
   return { ok: true, username: name };
 }
 
@@ -118,6 +122,7 @@ async function loginAccount(username, password) {
   }
   lockout.success(name);
   currentUser = name;
+  aiKey = '';
   return { ok: true, username: name };
 }
 
@@ -156,12 +161,14 @@ async function saveKeyNow(key) {
   }
   if (key === '') {
     await storeKeyFor(user, '');
+    if (currentUser === user) aiKey = '';
     return { ok: true, saved: false };
   }
   if (!(await safeStorage.isAsyncEncryptionAvailable())) {
     return { ok: false, error: 'Secure storage is not available on this computer. The key was not saved.' };
   }
   await storeKeyFor(user, key);
+  if (currentUser === user) aiKey = key;
   return { ok: true, saved: true };
 }
 
@@ -186,6 +193,7 @@ async function loadKey() {
         });
       } catch (err) { /* keep the old copy; it is tried again on the next load */ }
     }
+    if (currentUser === user) aiKey = out.result;
     return { ok: true, key: out.result };
   } catch (err) {
     return { ok: false, error: 'The saved key could not be decrypted. Enter it again.' };
@@ -225,11 +233,21 @@ function registerIpc() {
   handle('auth:login', (u, p) => loginAccount(u, p));
   handle('auth:logout', () => {
     currentUser = null;
+    aiKey = '';
+    summaryService.abort();
     return { ok: true };
   });
   handle('key:save', (k) => saveKey(k));
   handle('key:load', () => loadKey());
   handle('key:clear', () => saveKey(''));
+  // Summary call: the key is set once here and never comes back out; ai:summary carries no key.
+  handle('ai:set-key', (k) => {
+    if (!aiSummary.validateKeyArg(k)) return { ok: false, code: 'bad_request' };
+    aiKey = k;
+    return { ok: true };
+  });
+  handle('ai:summary', (args) => summaryService.summary(args, aiKey));
+  handle('ai:summary-abort', () => summaryService.abort());
 }
 
 // ---------------------------------------------------------------------------
@@ -279,5 +297,6 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   currentUser = null;
+  aiKey = '';
   app.quit();
 });

@@ -1,0 +1,40 @@
+REAL BEDROCK SUMMARY TEST  (key shown as ***; never written anywhere)
+
+RESULT: NOT RUN TO SUCCESS. Every real call was refused with HTTP 403. No sentence, no real token counts.
+
+Cause (read from the service reply, key masked):
+  HTTP 403, x-amzn-errortype AccessDeniedException,
+  message: "Invalid API Key format: Must start with pre-defined prefix".
+  The key in C:\Users\Leyang\bedrock_key.txt.txt is 40 chars, printable, no spaces. AWS rejects it
+  as not a Bedrock API key. It is probably not a Bedrock API key (or it is cut short). Needs a new key.
+  The app code path is not the cause: the same 403 came from a plain fetch with the same header.
+
+Calls made (3 of 3 allowed, region us-east-1, REST Converse, Authorization: Bearer ***)
+  1. global.anthropic.claude-haiku-5-5   (app default route for Haiku, region auto)  -> 403, 263 ms, via ai_summary.js
+  2. global.anthropic.claude-sonnet-5-5  (app default model, region auto)            -> 403,  73 ms, via ai_summary.js
+  3. us.anthropic.claude-haiku-4-5-20251001-v1:0 (inference profile), plain fetch    -> 403, same message
+  Because the key is rejected before any model is looked at, the model id was not the problem.
+  Which model id works: unknown.
+
+Network lock (step 1): no edit needed, main.js / ai_summary.js unchanged.
+  CSP connect-src 'self' is in prototype/index.html and only binds the page. main.js has no
+  session/webRequest blocking; the summary call is Node fetch in the main process. The calls above
+  reached bedrock-runtime.us-east-1.amazonaws.com, so the host is not blocked. Renderer stays locked.
+
+Input used (order-line graph, built like the app does, 318 chars):
+  "Steps: 1 Start the app; 2 Ask for a short text; ... 11 Finish the app\nLinks: 1>2; ..."
+  Estimates (meter.js, chars/4): input about 115 tokens (system + text); with the 60 reserved output = 175.
+  Real tokens: not available. Real share vs 20% line (218 of vibe baseline 1090): not measurable.
+  Estimated share only: 175 / 1090 = 16.1%.
+
+Electron window path (step 4): not done. The key is the blocker; the window would send the same
+  key and get the same 403. Not tried.
+
+Tests (step 5), run one at a time: main_pure 89 passed 0 failed; summary 38 passed 0 failed; meter 29 passed 0 failed.
+
+Key leak check (step 6): searched all files in the project (incl. final_check, excluding node_modules, .git)
+  for the first 8 chars of the key: 0 hits.
+
+Files added: final_check/bedrock_real_test.js (re-run: node final_check\bedrock_real_test.js [modelId,modelId]).
+  It reads the key at run time and masks it in output. It holds no key.
+  To retry: put a valid Bedrock API key in the same file. The app's own key field in the window can then be tested.

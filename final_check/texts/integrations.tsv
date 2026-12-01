@@ -1,0 +1,20 @@
+172	Prepare a supplier order	Gets an order ready, so you can hand it to a supplier.
+173	Prepare a shipment notice	Gets a shipment notice ready, so you can send it to the person receiving it.
+174	Prepare a supplier message	Gets a message ready, so you can send it to a supplier.
+175	Prepare spreadsheet rows	Turns your records into rows you can paste into a spreadsheet.
+176	Write an email from data	Turns your data into email text you can copy and send.
+177	Prepare a file to upload	Turns your records into a file you can upload to another tool.
+178	Show steps to follow	Shows a list of steps for you to follow outside the app.
+179	Show text to copy	Shows a block of text you can copy and paste somewhere else.
+180	Show a to-do checklist	Shows a checklist of jobs for you to finish outside the app.
+181	Show an item on hold	Shows an item that is on hold until you finish a job outside the app.
+182	Remind me of waiting jobs	Shows a reminder of jobs that still wait for you to finish.
+183	Type in an outside result	Gives you a form to type what came back, such as a confirmation number.
+184	Pick a result file	Lets you choose a file that came back from a job done outside the app.
+185	Find the item for a result	Finds which waiting item a result you typed belongs to.
+186	Check a result is usable	Says no to a result that is out of date or is for a different item.
+187	Review an out-of-date result	Shows what changed since the job began, so you can keep or drop the result.
+188	Continue after a result	Carries on with the flow once you have entered a result from outside.
+189	Mark an item done or failed	Marks an item done or failed, as you choose, and saves the result you entered.
+190	Note a finished outside job	Adds a line to the history when you finish a job outside the app.
+191	Find items still waiting	Picks out the items that still wait for a job outside the app, and counts them.

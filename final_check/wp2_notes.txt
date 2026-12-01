@@ -1,0 +1,39 @@
+WP2 notes: flow model and view (Visuallizer.md F1, 3.1-3.3, 3.4a)
+
+Built (only these files, all new):
+- prototype/flow.js        buildFlowModel(graph, texts, issues, gaps), flowSignature(graph, issues, gaps). Pure, no DOM.
+- prototype/flowview.js    mountFlow(el, {onSelect, onCollapse?}) -> {render(model, selectedID), destroy()}.
+- prototype/flow.css       styles, all scoped to .flow-root.
+- tests/flow.test.js       67 checks (model, signature, speed, grep for no network, view on a tiny fake DOM).
+- tests/fixtures/flow_graphs.js  chain, fork, join, unlinked5, against, big(cards, links), texts.
+
+Contract notes for WP5 (integration):
+- Model follows 3.1, plus one extra field: banner[] (graph-level lines: no App Start, no App End, gaps with no card).
+- texts = map title -> {easy}; EXPLAIN-like. Missing entry -> card title.
+- Link edge label = output port .name, else port .id (serializeGraph has only ids, so labels show ids such as "result").
+- Needs flow.js loaded before flowview.js. Uses classInfo() and PORT_CLASSES from ports.js when present (grey if not).
+- Call render(model, selectedID) from a coalesced rAF. Same signature -> only the selected class moves.
+- Signature ignores x/y; the integrator should build the model only when flowSignature changed (it is cheap).
+- Flow panel hides/collapses itself; onCollapse(collapsed) lets WP5 set --right-w.
+- Model sets width 312 at most (2 boxes per row); chart scrolls vertically in .flow-body.
+
+Tests run (all pass):
+- node tests/flow.test.js: 67 passed, 0 failed
+- node tests/ports_logic.test.js: 1247 passed
+- python -m unittest discover -s tests: 168 tests OK
+
+Speed (median of 20 runs, node, budget enforced in the test):
+- 100 cards / 150 links: 0.71 ms (budget 8 ms)
+- 200 cards / 300 links: 1.42 ms (budget 20 ms)
+
+Deviations from the plan:
+- 3.2 step 3 says a wide layer may widen the chart; item 5 caps width at 312. I wrapped every layer at 2 boxes per row (item 5 wins).
+- A box shows its first problem plus "(+N)"; the full list is in the model badges and the List view.
+
+Not done / not checked:
+- No real browser or Electron run: SVG look, focus ring, DOM build time (goal 16 ms for 100 boxes), 900/1100 px layout.
+- View tested only on a hand-made fake DOM (jsdom not installed); real DOM quirks are untested.
+- Not wired into app.js / index.html (WP5). Not run against real EXPLAIN texts or real serializeGraph output.
+- "Then" rail is a plain dotted line on the left edge; it can pass behind boxes. Crossings are not minimised (accepted limit).
+- Screen reader behaviour not tested. Touch not tested.
+- Arrow keys follow step order, not picture order (as in F1.9a).

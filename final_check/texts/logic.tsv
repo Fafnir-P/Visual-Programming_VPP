@@ -1,0 +1,22 @@
+134	Check a Detail Is Filled In	You get a stop with a clear message if a needed detail is empty.
+135	Check Kind of Detail	You find out if a detail is the right kind, like a number, text or date.
+136	Check Detail Looks Right	You find out if a detail looks like an email, a phone number or a code.
+137	Check Number Is In Range	You find out if a number is not too small and not too big.
+138	Check Text Is Long Enough	You find out if a text is not too short and not too long.
+139	Check Detail Is Allowed	You find out if a detail is one of the choices you allow.
+140	Block Dates In the Future	You stop any date that is later than today.
+141	Compare Two Details	You find out if one detail is bigger, smaller, same or different than another.
+142	Check Lines Add Up	You find out if the line amounts add up to the total.
+143	Need One of Two Details	You make sure at least one of two details is filled in.
+144	Need Detail If Another Set	You make a detail a must when another detail has a chosen value.
+145	Check Start Is Before End	You find out if a start date is not later than an end date.
+146	Stop Stock Below Zero	You stop a change that would leave less than zero items in stock.
+147	Warn When Stock Is Low	You get a warning and a reason when stock hits the reorder level.
+148	Ask Approval For Big Amounts	You mark big orders for a person to approve, with a reason.
+149	Stop a Repeated Order	You stop a new order that matches one you already have.
+150	Check Enough Days To Deliver	You find out if there are enough days between order and delivery.
+151	Check Status Step Is Allowed	You find out if a status moves in an allowed step, like pending to shipped.
+152	Show or Hide a Detail	You get a yes or no answer for whether a detail should be seen.
+153	Allow or Lock a Detail	You get a yes or no answer for whether a detail can be changed.
+154	Check Before a Risky Step	You stop a risky step until the person says yes.
+155	Stop After Too Many Problems	You stop the work when there are more problems than you allow.

@@ -1,0 +1,16 @@
+﻿156	Start the app	Marks where the app begins, so your first steps know when to go.
+157	Finish the app	Marks where the app ends and notes that it has finished.
+158	Act on a button click	Starts your steps when someone clicks a button.
+159	Act on a sent form	Starts your steps when someone sends a form with their answers.
+160	Act on a page opening	Starts your steps when someone opens a certain page.
+161	Act on a picked record	Starts your steps when someone picks one entry from a list or table.
+162	Run on a timer	Starts your steps after a wait, or again and again, while you test the app.
+163	Run when the app opens	Starts your steps by themselves when the app begins to run.
+164	Act on a new record	Starts your steps when a new entry is added while you test the app.
+165	Act on a changed record	Starts your steps when an entry is edited while you test the app.
+166	Act on a removed record	Starts your steps when an entry is removed while you test the app.
+167	Act when a limit is passed	Starts your steps when a number goes above or below a limit you set.
+168	Do steps one by one	Does your steps one after another, in the order you set.
+169	Wait until all steps finish	Waits until every path taken has finished, then goes on.
+170	Wait with a time limit	Waits for something to be true, or stops when the time is up.
+171	Do steps for each entry	Does your steps once for every entry in a list, up to a limit.

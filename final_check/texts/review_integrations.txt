@@ -1,0 +1,5 @@
+CHANGES NEEDED
+186: summary names only "old"; code also rejects a result built on an older version of the item -> Check a result is usable | Says no to a result that is out of date or is for a different item.
+189: done/failed is a setting the user picks, not taken from the result -> Mark an item done or failed | Marks an item as done or failed and saves the result you entered.
+191: card only filters and counts items (no screen output); "Shows" is wrong -> Find items still waiting | Picks out the items that still wait for a job outside the app, and counts them.
+Checked OK (meaning matches code, titles <=28, summaries <=100, end with ".", no jargon word, titles unique across all tsv): 172-185, 187, 188, 190.

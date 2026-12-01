@@ -1,0 +1,34 @@
+035	Change Kind of Value	Turns a value into another kind, such as text into a number.
+036	Show Money Nicely	Shows a number as money, with a symbol and commas.
+037	Cut Part of Text	Cuts out a piece of text, from a start spot for a set length.
+038	Join Fields Into Text	Joins several details of one entry into a single line of text.
+039	Round a Number	Rounds a number to the decimal places you pick.
+040	Remove Extra Spaces	Takes blank space off the start and end of text.
+041	Change Letter Size	Makes text all capitals, all small letters, or Title Style.
+042	Make a New ID Code	Gives each new entry its own code, such as ORD-1, then ORD-2.
+043	Get Name After the @	Gives you the part of an email address that comes after the @ sign.
+044	Tidy a Phone Number	Shows a phone number in one neat, even style.
+045	Keep Matching Entries	Keeps only the entries that fit your rule and drops the rest.
+046	Put Entries in Order	Puts the entries in order, smallest to largest or the reverse.
+047	Sort Entries Into Groups	Puts entries that share the same value into named groups.
+048	Remove Repeated Entries	Drops entries that repeat the same details, so each shows once.
+049	Split List Into Pages	Cuts a long list into pages and gives you one page.
+050	Take Part of a List	Gives you a slice of a list, from a start spot to an end spot.
+051	Find First Match	Finds the first entry that fits your rule.
+052	Flag Unusual Entries	Marks entries whose number is lower or higher than the range you set.
+053	Join Two Lists	Puts two lists together as one, and can drop repeats.
+054	List One Detail Per Entry	Takes one detail from every entry and gives them to you as a list.
+055	Keep Entries by Date	Keeps entries dated before, after or on a day you choose.
+056	Add Up a Column	Adds up one number from every entry to give a total.
+057	Find the Average	Works out the average of one number across all entries.
+058	Find Share of Total	Shows what part of the whole a number is, as a percent.
+059	Find Lowest or Highest	Finds the lowest or the highest number among the entries.
+060	Keep a Running Total	Adds each number to the ones before it, down the list.
+061	Work Out Stock Left	Works out stock left from what you began with, got and sent out.
+062	Count Entries	Counts all entries, or only the ones that fit your rule.
+063	Work Out How Much to Reorder	Works out how much to order next from past use and wait time.
+064	Do Math on Two Numbers	Adds, subtracts, multiplies or divides two numbers.
+065	Add or Take Off Percent	Raises or lowers a number by a percent, like tax or a discount.
+066	Find Percent Change	Shows how much a number went up or down, as a percent.
+067	Compare Two Numbers	Says yes or no when you compare two numbers, like bigger or equal.
+068	Break Text at a Mark	Breaks text into pieces wherever a mark like a comma appears.

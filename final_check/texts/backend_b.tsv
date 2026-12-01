@@ -1,0 +1,34 @@
+069	Find Words In Text	Checks if a piece of text contains a word or phrase you pick.
+070	Swap Words In A Field	Replaces every copy of a word in a field with a new word.
+071	Break Text Into Lines	Cuts text with many lines into one piece per line.
+072	Fill In A Text Template	Puts your values into a text with blanks, so you get a finished message.
+073	Pull Out A Number	Finds the first number inside some text and gives it to you.
+074	Clean Up Odd Symbols	Removes odd symbols from text and keeps English letters, numbers and spaces.
+075	Tag Text By Keywords	Adds a tag to each item, picked by the first of your keywords found in its text.
+076	Count Time Between Dates	Tells you how many days, hours or minutes lie between two dates.
+077	Move A Date Forward Or Back	Moves a date later or earlier by the days, hours or minutes you set.
+078	Tell Which Date Is First	Tells you if one date is earlier than, later than or the same as another.
+079	Count Work Days	Counts the weekdays between two dates, skipping weekends and days off.
+080	Get Today And Now	Gives you today's date and the time right now.
+081	Combine Two Records	Joins the details of two items into one item.
+082	Make A Record From Parts	Builds one new item from the separate values you choose.
+083	Rename Record Details	Gives the details of an item new names and keeps what they hold.
+084	Keep Chosen Details	Keeps only the details you name and drops the rest.
+085	Gather Records Into A List	Puts many single items together into one list.
+086	Make A Summary Record	Puts up to four values under labels, ready to show as a small summary.
+087	Set One Detail Of A Record	Gives an item one detail with the value you send in.
+088	Send Records By Status	Sends each item down the path that matches its status, or the no-match path.
+089	Send Records By Number Size	Sends each item down the path for its number range, or the no-match path.
+090	Send Records By Text Match	Sends an item one way if its text matches your pick, and another way if not.
+091	Send Records If Filled In	Sends an item one way if a detail is filled in, and another way if it is empty.
+092	Send Records By Date	Sends each item down the path for past, today or future.
+093	Send Records By Kind	Sends each item down the path that matches its kind, or the no-match path.
+094	Send Records By Known List	Sends an item one way if its value is on your list, and another way if not.
+095	Choose Path By Yes Or No	Sends a value down the yes path or the no path.
+096	Keep Going After A Problem	Catches a problem in a step so the rest of the flow can go on.
+097	Use A Backup Value	Gives your backup value when the value you get is empty.
+098	Try A Step Again	Runs a failed step again a few times before it gives up.
+099	Write Down A Problem	Saves the details of a problem for you to read later, and the flow goes on.
+100	Mark A Record As Bad	Marks an item as having a problem and goes on with the others.
+101	Skip A Bad Record	Drops an item that fails its checks, so later steps never see it.
+102	Gather Problem Records	Collects all items with problems into one list and keeps the good ones apart.

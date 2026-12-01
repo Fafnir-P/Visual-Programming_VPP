@@ -752,3 +752,46 @@ are loaded into the program in advance. No concrete card content and no generati
 **Open / parked:** real-window screenshot not taken; Electron UI (settings panel, confirm text, lockout, register race, will-navigate) not run in a window; Run At App Start overlaps App Start; the framework text still says 200 cards while the catalog has 209; Python 3.10 itself not run (3.13 only); sending the request and writing files to disk are later phases.
 
 **Completion status:** COMPLETE for the checks and fixes; the efficiency targets are indicative only, not proven.
+
+## Visualizer phase (flow chart, hover explanations, AI summary)
+
+**Request:** add a Visualizer to the app: easy and short text for every card, a flow chart of the cards on the canvas, hover explanations, and one small AI summary shown in the Generate dialog. Framework: `Visuallizer.md`; performance targets stay in `VISUAL_PROGRAMMING_PROJECT_FRAMEWORK.md`.
+
+**Workflow:** plan by Opus (`Visuallizer.md`) -> independent plan review -> plan revision -> work packages WP1 to WP6 by separate worker chats -> independent code review -> code-fix and text-fix passes -> measurement by an independent worker. Each step was accepted by the file check and a test re-run.
+
+**Plan review (`final_check/visualizer_plan_review.txt`):** verdict CHANGES NEEDED: 2 HIGH, 6 MED, 8 LOW. HIGH 1: the summary call was sent before the user pressed "Yes, continue" (consent). HIGH 2: the 20% token target was met by only about 5 points, with no worst case. Revision 2 (`final_check/visualizer_plan_revision_notes.txt`) accepted all 18 FIX items. Owner rulings: the Generate click is the consent; the dialog states the token size; the summary wait counts inside task time and is reported alone; the key stays in main (`ai:set-key` once, `ai:summary` carries no key); no jsdom (open question Q5, default no); a guest key still reaches main once (Q6). Revision 2 was accepted as final and development started.
+
+**Work packages:**
+- WP1 (`wp1_notes.txt`): "Easy name" (max 28 chars) and "In short" (max 100 chars) for all 209 cards. 9 writer batches, review rounds, at most 2 revise rounds (backend_a). `Cards.md` has 9 columns; new `card_templates/explain_export.py` (with `--check`) writes `prototype/explain.js` (62540 bytes); `catalog.js` regenerated; 14 new tests.
+- WP2 (`wp2_notes.txt`): `prototype/flow.js` (`buildFlowModel`, `flowSignature`), `flowview.js`, `flow.css`, `tests/flow.test.js`. Flow model 100 cards / 150 links about 0.7 ms (budget 8 ms); 200 cards about 1.4 ms (budget 20 ms).
+- WP3 (`wp3_notes.txt`): `prototype/explainview.js`, `explain.css`, `tests/hover.test.js`. Hover state machine, card placement, keyboard (? and F1), hover delay setting with off switch.
+- WP4 (`wp4_notes.txt`): AI summary in `ai_summary.js`, `main.js`, `preload.js`, `summary.js`, `meter.js`. Key kept in main, 64 KB reply cap, 8 s timeout, no redirects, retry once only for connection errors and 5xx, no retry on timeout, abort or 429/4xx. The first worker chats got stuck once; WP4 was redone by a retry worker, which reviewed and verified the code and found no gaps.
+- WP5 (`wp5_notes.txt`): integration in `index.html`, `app.js`, `style.css`, `README.md`: right column with flow chart, hover on sidebar and canvas, summary box in the Generate dialog with "Go back" and "Yes, continue" (disabled until a sentence shows). An Electron screenshot run (guest path) was done at 1100 px and other widths. It found three style faults (low contrast on flow boxes, see-through hover card, cut-off tag), fixed in `stylefix_notes.txt`.
+- WP6 (`measure3_card.txt`, `.json`): measurement with the app's own code and a mock transport.
+
+**Independent code review (`final_check/visualizer_code_review.txt`):** 0 HIGH, 2 MED, 11 LOW. MED 1: `lastSentKey` was not reset after login or register, so a key typed before login was lost. MED 2: dialog wording "This sends one small request" while the request was already sent. Passed: no key on the summary channel, sender check, argument validation, 64 KB cap, 8 s timeout, retry rule, no AI call besides the one summary, none in the flow chart; 209 card texts pass the length, ending, duplicate and banned-word rules.
+
+**Review decisions and fixes:**
+- Code fix (`codefix_notes.txt`): MED 1 fixed (`syncAIKey` always calls `vpAI.setKey`). MED 2 fixed (line now "Sending one small request, about N tokens."; the Generate click is the consent). Also fixed: port-name fallback, gap-badge cut at a word boundary, `aria-live` removed, hover card closes on render. The 17 s worst-case wait was documented, code kept. **Rate limit on `ai:summary`: LOW, parked, no change to `main.js`.**
+- Text fix (`textfix_notes.txt`): easy titles in sentence case, 22 summaries rewritten to start with verbs, 2 inaccurate titles renamed, 5 schema cards set non-idempotent after double-run tests, a "None" line added for the one card with no known errors. All exports regenerated.
+
+**Tests (final run, one suite at a time):** node 1698 checks, 0 failed (flow 69, hover 80, main_pure 87, meter 29, ports_logic 1247, request 84, settings 65, summary 37); `python -m unittest discover -s tests` 169 OK; `python -m card_templates.testing` 209 of 209; `ports_export`, `templates_export`, `explain_export` `--check` all exit 0.
+
+**Measurement 3 (estimates, chars/4, mock transport):** summary input is at most about 185 tokens at any graph size (budget about 190). Building the summary text takes 0.02 to 0.15 ms. A supported graph uses 0 generation tokens, so the card way total equals the summary alone. Share of the same-task vibeCoding baseline (target 20%):
+- order line, typical: 15.8% to 17.8%, met by a small margin
+- 23-card graph, typical: 13.5% to 14.8%, met
+- 20-card graph, text cap hit: 14.8% to 16.1%, met
+- **order-line size, text cap hit: 21.6% to 23.6%, NOT MET**
+- **any run with one retry (two calls): about 30% to 36%, NOT MET**
+Against the 75% and 50% targets the summary is far below, under 36% even with a retry.
+
+**Limits (do not claim the target met):**
+- The 20% share is not met for the cap-hit order-line size (21.6% to 23.6%) and for any retry (30% to 36%). Both are real code paths.
+- All token numbers are chars/4 estimates. Output tokens are assumed (40 expected, 60 reserved). Without a key the summary costs 0 tokens, which flatters the number.
+- Not measured: a real Bedrock call, real token usage, summary wait time (the 8 s timeout is longer than a vibeCoding model step of 4.4 to 10 s, so no time compliance is claimed), task completion time, the 96-run study, Electron hover and keyboard behaviour, DOM build time for 100 boxes, abandoned summaries, screen reader, touch.
+- The order-line margin is only 2 to 4 points on estimates; a real count could differ by more.
+- The 200-card share has no measured baseline.
+- Rate limit on `ai:summary` parked (LOW).
+- Python 3.13 only. A guest key reaches main once through `ai:set-key` (accepted, Q6).
+
+**Completion status:** COMPLETE for the build, review, fixes and tests. The 20% summary share is NOT MET for two cases and nothing is proven on real usage or time.

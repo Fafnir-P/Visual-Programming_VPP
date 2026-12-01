@@ -1,0 +1,100 @@
+Electron window check (independent tester), 2026-11-30
+=====================================================
+
+HOW
+- Scratch launcher final_check/ui_check2/run_check.js. It requires the REAL main.js (with preload.js, so vpAI
+  and vpAuth exist), uses a temp userData profile, signs in as guest, sets the window to 1400x900 content.
+- Input is real Chromium input through DevTools Input.dispatchMouseEvent / dispatchKeyEvent
+  (pointerover, pointerdown, focus, Tab, ?, F1, Esc, wheel, drag). Graph setup uses addCardFromCatalog + state.edges.
+- An in-page probe logs pointerover / pointerdown / focusin on [data-explain-key] and #explainCard hidden changes
+  with performance.now(); delays below are from this probe.
+- Run 3 is the valid run (results.json, progress.log, PNGs in final_check/ui_check2/).
+  Runs 1 and 2 (ui_check2/run1, run2) are void: the window was minimized or covered, Chromium throttled timers and
+  stopped painting (hover opened after 7 s, screenshots timed out). Run 3 adds the switches
+  disable-backgrounding-occluded-windows, disable-renderer-backgrounding, CalculateNativeWinOcclusion off,
+  setBackgroundThrottling(false), always on top.
+- Only Electron was running during each run. No project file was changed.
+- Screenshots I looked at: 01-15 in final_check/ui_check2/.
+
+RESULTS
+Hover / explain card (F2)
+- PASS  F2.4 hover 2 s on canvas card opens large card. Probe: pointerover -> open 2005 ms; still closed at 1.5 s.
+        Card text has technical name "Calculate Percentage Of Total", category/group, What it does, Inputs, Outputs,
+        Settings, Can go wrong, Side effects, When it runs. Screenshot 03_hover_open.png (earlier run1 03 too).
+- PASS  F2.4 sidebar item hover 2 s opens card (Enter Text). 08_sidebar_hover.png.
+- PASS  Placement/opacity (manual): card inside window (332,250)-(638,723), background rgb(255,255,255),
+        opacity 1, z-index 60. In the screenshots the card is opaque; the WP5 "see-through" note is not seen now.
+- PASS  F2.8 mouse leaves closes: still open at +150 ms (grace), closed at +650 ms. 04_after_leave.png.
+- PASS  Esc closes an open hover card.
+- PASS  Tab reaches canvas cards: first Tab from empty canvas focuses the App Start card (div.card, tabindex 0).
+- PASS  ? opens the card of the focused card at once (App Start). 05_key_question.png. Esc closes it.
+- PASS  F1 opens it at once; Esc closes it.
+- PASS  F2.6 keyboard focus rest: Tab to next card -> open after 2002 ms (probe focus -> open).
+- PASS  F2.12 hover switch off: checkbox click -> state.ui.hoverEnabled false, delay field disabled,
+        no card after 2.6 s hover. 06_model_tab.png.
+- PASS  F2.12 delay 0.5 s: probe pointerover -> open 502 ms.
+- PASS  F2.12 delay 4 s: closed at 3 s, probe pointerover -> open 4001 ms (18020 -> 22020.9).
+- PASS  F2.12 bad delay (99, "abc") snaps back to 4 s.
+- NOT RUN F2.12 setting after restart (wp5_notes: memory only, by design).
+- PASS  F2.9 selectNode + render() while open keeps it open. 07_select_while_open.png.
+- PASS  Real click on a card selects it and closes the large card (checked at +300 ms; see DEFECT 1 for +2 s).
+- FAIL  F2.5 drag cancels the timer. Card dragged from (40,120) to (120,160). The large card OPENS during the drag
+        and is open again after release. Probe events: over:node_2 26515, down 27317.3, focus:node_2 27317.4,
+        open 29319.5 (2.0 s after the focus, no new hover). See DEFECT 1.
+- PASS  F2.8 drag start closes an already open card (open before, closed while dragging).
+        But the same probe shows down 35750.1 -> focus:node_3 35751, so it re-opens 2 s later (DEFECT 1).
+- PASS  F2.5 wheel cancels a pending timer (no card 2.5 s after wheel, mouse still on card).
+- NOT RUN Touch long press, window blur, prefers-reduced-motion, screen reader.
+
+Flow chart (F1)
+- PASS  F1.1/F1.9 add card: flow boxes 5 -> 6 within 2 frames (10.1 ms).
+- PASS  F1.4/F1.9 link: flow edges 6 -> 7 after a state edge + render(). 09_flow_added_linked.png.
+        NOT VERIFIED: link made by a real port drag. My script dragged control ports (_done -> _start) and no edge
+        was made; this may be my port choice, not a bug. Not retried.
+- PASS  F1.9 delete via deleteNode: boxes 6 -> 5, edges 7 -> 5.
+- PASS  F1.9 Delete key on a clicked card: boxes 5 -> 4. 10_flow_after_delete.png.
+- PASS  F1.6 click flow box of a card at (2200,1400): card selected, canvas scrolled to 2140/1165, box outlined,
+        card selected. 11_flow_click_far_card.png.
+- PASS  F1.7 keyboard: one tab stop, ArrowDown/ArrowRight move by step, Enter selects (node_4), Esc leaves the box.
+- PASS  F1.8 List view: 9 items of plain sentences ("Step 3: Find share of total. Uses value from step 2. Problem:
+        Needs: total (Number)..."), chart hidden. 12_flow_list_view.png.
+- PASS  F1.8 SVG role="img", aria-label "Flow chart: 5 steps, 6 problems".
+- PASS  F1.9 dragging causes no flow work: 0 updateFlow and 0 compileMainPy calls during a 120-step drag (100 and 200 cards).
+
+Performance in the real window (performance.now in the page; graph of 4-card groups, Enter Number x2 ->
+Calculate Percentage -> Format Currency)
+                                   100 cards/75 links   200 cards/150 links
+  buildFlowModel median             0.2 ms               0.4 ms     (budget 8 / 20 ms)  PASS
+  updateFlow (model+compile+mark)   0.4 ms               1.2 ms
+  compileMainPy median              0.2 ms               0.4 ms
+  canvas render() median / max      7.7 / 8.5 ms         29.5 / 34.8 ms
+  add card -> new flow box in DOM   15.3 ms              41.7 ms    (includes canvas render())
+  drag 120 moves: frame median      4.0 ms               4.0 ms
+  drag frame p95 / max              8.6 / 11.1 ms        12.7 / 16.1 ms
+  frames > 33 ms, long tasks        0, none              0, none
+- PASS  100 and 200 card flow time and drag smoothness. 14_perf_*_idle.png, 15_perf_*_after_drag.png.
+- NOT RUN Isolated flow DOM build time (16 ms manual goal): flowHandle.render with an unchanged signature reuses
+        the DOM, so only the end-to-end add latency above was measured.
+- Note: canvas render() at 200 cards is 29.5 ms (over one 16 ms frame) on every graph change. Not a flow budget item.
+
+Generate dialog (F3)
+- PASS  F3.1/F3.3 without key, real preload path: dialog opens at once with "What this program does",
+        app sentence "This program has 5 steps. It starts with Ask for a number, ...", label
+        "Written by the app, not AI (no API key)", "Nothing is sent.", Yes, continue enabled. 13_generate_dialog.png.
+- PASS  Go back closes; Esc closes the dialog.
+- NOT RUN F3.2 with API key: Asking..., AI label, retry, abandoned, cache. No Bedrock key or network used.
+
+DEFECTS
+1. A mouse press on a canvas card focuses it (tabindex 0). focusin calls controller.focus(), which starts the
+   2 s keyboard timer AFTER pointerdown cancelled the hover timer. Result: the large card opens 2 s after any click
+   or during/after a drag. Breaks F2.5 "a cancelled timer never opens later".
+FIX 1: prototype/explainview.js onFocusIn: ignore focus that comes from a pointer, e.g. skip when
+   !e.target.matches(':focus-visible'), or set a flag in onPointerDown and skip the next focusin for that key.
+   Add a hover test: pointerdown then focusin on the same key -> no open after the delay.
+2. (seen, not a criterion) Flow box names and badges are cut ("Show money...", "App cannot wire: t...").
+   Same as WP5 note 3; full text is in the box title and List view.
+FIX 2: optional, flow.css: allow two lines for .flow-name, or widen boxes.
+
+SKIPPED / RISK
+- Real port-drag linking, touch, reduced motion, blur, screen reader, Bedrock key paths, isolated flow DOM build not checked.
+- Timings are from one machine and one run each.

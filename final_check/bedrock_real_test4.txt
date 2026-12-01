@@ -1,0 +1,29 @@
+REAL BEDROCK SUMMARY TEST 4  (key shown as ***; never written anywhere)
+
+RESULT: FAILED. The key is valid but AWS policy blocks it. No sentence, no real token counts.
+
+Key: length 132, starts with ABSK (trimmed in memory). Read at run time only.
+
+Calls made: 3 of 4 allowed. REST Converse, Authorization: Bearer ***, region us-east-1.
+  1. global.anthropic.claude-haiku-5-5  (via ai_summary.js, order-line graph) -> HTTP 403, 556 ms
+  2. global.anthropic.claude-sonnet-5-5 (via ai_summary.js)                   -> HTTP 403, 310 ms
+  3. us.anthropic.claude-haiku-4-5-20251001-v1:0 (direct fetch, tiny prompt, to read the error body) -> HTTP 403, 461 ms
+
+Cause (error body of call 3): the key's IAM user (BedrockAPIKey-938b, account 703655428395) is
+NOT authorized for bedrock:CallWithBearerToken on resource *, because of an EXPLICIT DENY in an
+AWS Organizations service control policy (SCP). This is not an invalid or expired key, and not a
+model-id problem. An explicit SCP deny covers every model, so I made no more calls.
+Earlier tests 1-3 failed with "malformed key"/format errors; this is the first time the key format was accepted.
+
+Fix (outside this project): ask the AWS Organization admin to allow bedrock:CallWithBearerToken
+in the SCP for this account, or use a key from an account without that deny.
+Then run:  node final_check\bedrock_real_test.js anthropic.claude-haiku-5-5,anthropic.claude-sonnet-5-5
+
+Not done: real tokens, real share vs 20% line (case normal/long/retry), the real Electron run,
+screenshot final_check/shots/bedrock_real.png. Reason: no successful model reply is possible, so the
+"model summary shows" check cannot pass. No edit to main.js or any code; node tests not re-run (nothing changed).
+This is not a CSP/main.js issue: the request reached bedrock-runtime and AWS answered.
+Estimate only (meter.js, chars/4): input 115, with 60 reserved output 175, share 175/1090 = 16.1% (normal case).
+
+Key leak check: searched 742 project files (excluding node_modules, .git) for three key slices (first 16, middle 20,
+last 16 chars): 0 hits. Nothing was printed.

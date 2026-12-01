@@ -1,0 +1,22 @@
+Revision notes for Visuallizer.md (revision 2). Only Visuallizer.md and this file were written.
+
+FIX 1 (HIGH consent) | ACCEPTED (owner ruling 1, option b) | A3 rewritten: Generate click is the consent; dialog says "This sends one small request, about N tokens" (F3.1, 3.8); Continue disabled until sentence or fallback shows, bounded by 8 s; Go back aborts and meter records "abandoned" (F3.2).
+FIX 2 (HIGH 20% target) | ACCEPTED (ruling 2) | Section 6 table: typical, worst-case, worst-case+retry and small-task cap-hit rows, share against the SAME task baseline; two rows honestly marked "not met"; input cap 1200 -> 600 chars, step titles only when large; timeout 8 s; no retry after timeout; retry counted as 2nd call; A8 says target applies to card-heavy tasks.
+FIX 3 (MED summary wait vs task time) | ACCEPTED (ruling 3) | Wait counted inside task time and reported alone (F3.7, section 6, 3.8 meter text); time-budget line added (8 s, not larger than a vibe model step).
+FIX 4 (MED Continue while waiting) | ACCEPTED | Continue disabled until sentence/fallback; Go back aborts; abandoned record; test rows added (section 7).
+FIX 5 (MED retry/timeout) | ACCEPTED | F3.10 and 3.8: TimeoutError vs AbortError told apart; 429 retry dropped (no Retry-After handling); retry counted as 2nd call in meter.
+FIX 6 (MED key/IPC/new surface) | ACCEPTED (ruling 4) | Key stays in main (ai:set-key once, safeStorage when signed in); ai:summary carries no key; 5-point security checklist for ai:summary in 3.8; 64 KB response cap, no redirects. Q6 notes a guest key still needs one hop into main.
+FIX 7 (MED file ownership/hand-off) | ACCEPTED | WP2/WP3 own flow.css / explain.css and mountFlow / mountExplain; new section 3.4a "Interfaces" (ExplainView, FlowModel) with fixture files; owner of order badge and focusNode stated (WP5, via onSelect).
+FIX 8 (LOW counts) | ACCEPTED | 9 batches everywhere (3.5); 418 texts for 209 cards; A7 and Q4 record that the 209-card split differs from the framework and is accepted.
+FIX 9 (MED explain.js duplication) | ACCEPTED | explain.js now holds only purpose, phase, errors, effects, idempotent; ports and settings built at runtime from CATALOG/templates.js; easy/short stored in catalog.js only; size cap 100 KB.
+FIX 10 (MED errors field) | ACCEPTED, CHECKED NOW | runtime.py/testing.py read: invalid cases have label, code, args (no message field). With all 209 cards loaded: 208 have invalid cases, all cases have a label; only "Get Current Date And Time" has none. errors = labels; fallback share 1/209; block optional.
+FIX 11 (LOW jargon list) | ACCEPTED | Allow-list capped at 10, expected entries listed; disambiguating suffix allowed for uniqueness (counts in the 28 chars).
+FIX 12 (LOW layout/keyboard) | ACCEPTED | `then` drawn as a left rail; unlinked5 fixture with width test; layer-0 boxes wrap to 2 per row; arrow keys follow step order, legend says so (F1.9a).
+FIX 13 (LOW hover placement) | ACCEPTED | Mouse-down on canvas closes card (3.7); hover delay is a setting with an on/off toggle (F2.12); touch marked untested.
+FIX 14 (MED DOM testing) | ACCEPTED (ruling 5) | DOM wiring split into pure functions tested in tests/ (nextFocusIndex, flowViewState, summaryBoxState, placeExplainCard); jsdom stays out of the repo, listed as owner question Q5; manual-only criteria named in section 2.
+FIX 15 (LOW right column width) | ACCEPTED | Sidebar and column widths stated (320/320); starts collapsed below 1100 px; test at 900 and 1100 px; settings panel overlays the chart bottom, min chart height 240 px.
+FIX 16 (LOW resetMeter/abandoned) | ACCEPTED | Go back keeps the summary as "abandoned"; WP6 counts it in "with summary" runs (3.8, section 6).
+FIX 17 (LOW stated vs enforced budget) | ACCEPTED (ruling 5) | Perf tests fail at the stated numbers (8 ms / 20 ms); DOM build time labelled a goal with no automated guard.
+FIX 18 (LOW gates vs agent.md) | ACCEPTED | After 2 text rounds: blocker in activity.md, card keeps old text; no round limit for code revise; stage 1 approval required before stage 2 (section 9, 3.5).
+
+Not verified: no code or test was run; token numbers in section 6 are chars/4 estimates; the "invalid" counts came from importing card_templates in Python.

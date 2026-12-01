@@ -1,0 +1,6 @@
+CHANGES NEEDED
+203: summary says "the list they came from", but code (screen_navigation.py go_back_to_list) makes a Back button that goes to a NAMED screen (default "list"), not history -> Go Back to the List | Adds a Back button that sends the user to the list screen.
+204: "Small" is wrong; size setting is small/medium/large (default medium) -> Open a Pop-Up Box | Shows a box over the page, so the user stays where they are.
+208: card does not find low/late items; it only shows the records it is given -> List Items Needing Attention | Shows the items you give it that need attention, like low stock or late orders.
+202, 205, 206, 207, 209: OK (meaning matches code, rules 4.1-4.3 pass).
+Checks: all easy titles <=28 chars, unique across all final_check/texts/*.tsv; all summaries <=100 chars, one sentence, end with ".", no jargon-list word.

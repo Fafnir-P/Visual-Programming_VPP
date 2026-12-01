@@ -10,3 +10,10 @@ contextBridge.exposeInMainWorld('vpAuth', {
   loadKey: () => ipcRenderer.invoke('key:load'),
   clearKey: () => ipcRenderer.invoke('key:clear')
 });
+
+// Summary call. The key is sent once with setKey and stays in the main process; summary() carries no key.
+contextBridge.exposeInMainWorld('vpAI', {
+  setKey: (key) => ipcRenderer.invoke('ai:set-key', String(key)),
+  summary: (args) => ipcRenderer.invoke('ai:summary', args),
+  abort: () => ipcRenderer.invoke('ai:summary-abort')
+});

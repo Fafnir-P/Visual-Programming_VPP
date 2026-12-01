@@ -1,0 +1,20 @@
+﻿REAL BEDROCK SUMMARY TEST 2  (key shown as ***; never written anywhere)
+
+RESULT: FAILED. Not run to success. Same HTTP 403 as the first try. No sentence, no real token counts.
+
+Key shape (not printed): length 40, starts with ABSK: NO. Same shape as the first key (40 chars, no ABSK prefix).
+  A Bedrock API key usually starts with ABSK and is much longer. This one looks unchanged or is not a Bedrock key.
+
+Calls made: 1 of 3 allowed. REST Converse, Authorization: Bearer ***, region us-east-1,
+  model global.anthropic.claude-haiku-5-5, via final_check/bedrock_real_test.js (ai_summary.js, order-line graph).
+  -> HTTP 403 (code http_403), 273 ms, 1 attempt.
+Stopped at once as instructed. No other models tried.
+
+Not done: real tokens, real share vs 20% line, Electron run, screenshot final_check/shots/bedrock_real.png.
+  Estimate only (meter.js, chars/4): input 115, with 60 reserved output 175, share 175/1090 = 16.1%.
+No edit to main.js or any code. Node tests not re-run (nothing changed).
+
+Key leak check: searched project files (excluding node_modules, .git) for the first 12 chars of the key: 0 hits.
+
+To retry: put a real Bedrock API key (starts with ABSK) in C:\Users\Leyang\bedrock_key.txt.txt, then run
+  node final_check\bedrock_real_test.js

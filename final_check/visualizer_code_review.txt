@@ -1,0 +1,60 @@
+VISUALIZER CODE REVIEW (independent, read-only; no project file edited)
+Reviewed: Visuallizer.md F1-F4 + section 4, wp1..wp5 notes, prototype/flow.js, flowview.js, explainview.js, summary.js,
+meter.js, index.html, app.js (flow, explain, summary, Generate parts), main.js, preload.js, ai_summary.js,
+catalog.js (209 cards, all checked by script), explain.js (209 entries).
+Tests run one at a time: flow 67/67 (100 cards 0.65 ms, 200 cards 1.38 ms), hover 77/77, summary 35/35, main_pure 87/87, meter 29/29.
+Style defects 1-3 of wp5_notes (flow.css/explain.css) ignored as asked.
+
+CHECKED AND OK
+- No AI call except the one summary: grep of prototype/*.js finds no fetch/XMLHttpRequest/WebSocket (bedrock.js:282 is a comment).
+  runGeneration only assembles files; it makes no model call. flow.js/flowview.js have no fetch, no vpAI, no IPC.
+- CSP unchanged (connect-src 'self'). Page code uses textContent / setAttribute; no HTML from data.
+- IPC: ai:set-key, ai:summary, ai:summary-abort all go through handle() (same window, top frame, app URL).
+  preload exposes only setKey/summary/abort. Key is never returned, logged or put in an error code (codes only).
+- Arg validation: exact 3 fields, text 1..600, region regex, model regex, key printable ASCII 1..4096 (header-safe),
+  URL has validated region + encodeURIComponent(model). Body built in main: fixed system text, maxTokens 60, temperature 0.
+- Reply cap 64 KB (header check + stream cancel). 8 s timeout (AbortSignal.timeout also covers the body read).
+  redirect:'error'. Retry once only for connection error or 5xx; none for timeout, abort, 429, other 4xx. AbortSignal.any is fine on Electron 45.
+- Key cleared on login/register/logout; logout aborts a running call.
+- Meter: purpose/status/byPurpose/allTokens logic is correct; uncertain records never become 0; abandoned counted.
+- Go back / Esc: aborts, records 'abandoned', late answer ignored (ctx.closed). Cache hit sends nothing.
+- Dragging a card calls no render(), so no flow work (F1.9). Flow model rebuilt only when the signature changes.
+- Texts (script over all 209): every card has easy (<=28) and short (<=100, ends with "."), no duplicates (case-insensitive),
+  no jargon-list word in easy or short, no non-ASCII, no one-liner with 2 sentences. EXPLAIN has 209 entries, no orphans,
+  purpose equals Cards.md description for all. explain.js is 62 KB (<= 100 KB). Spot read of 40 cards: texts are plain and true.
+
+FIX LINES
+
+FIX | [MED] | prototype/app.js (syncAIKey / lastSentKey, lines ~1279-1287) | After login or register, main.js sets aiKey = '' (main.js loginAccount and registerAccount) but the page still has lastSentKey === bedrockState.apiKey, so syncAIKey skips setKey. A guest who typed a key and then signs in (account has no saved key) gets the dialog "asking" and then the fallback with reason "no API key", although the box and the token line said a request is sent. wp4_notes open question 2 named this; WP5 did not cover it. | Set lastSentKey = null after login/register/logout (or in auth.js after loadKey), or always call setKey before summary (drop the equality skip); cheap, one string.
+
+FIX | [MED] | prototype/app.js handleGenerateClick + askSummary vs Visuallizer.md F3.1/F3.2 | The request is sent as soon as the dialog opens, before "Yes, continue". The dialog text says "This sends one small request" (future) and the user can only stop it with Go back after it has gone out. The plan treats the Generate click as consent, so this follows the plan, but a user who reads the box expects the send to wait. | Either word the line "Sending one small request, about N tokens." while asking, or add the one-line note to README/the plan that consent is the Generate click. No logic change needed.
+
+FIX | [LOW] | prototype/flow.js (open_input badge, text list "Uses ...") and flowview.js | graph ports from serializeGraph() have only id, no name, so badges and list sentences show port ids (for example "Needs: line_total (Number)", "Uses line_total from step 2") instead of readable port names. Tests used fixtures with name, so they did not show it. | Fall back to the catalog port name through a lookup in app.js, or replace "_" by " " when only an id exists.
+
+FIX | [LOW] | prototype/flow.js (gap badge) | "App cannot wire: " + missing.slice(0,60) can cut a word in the middle and shows compile text such as card/port ids; wp5_notes item 3 saw the cut-off in the box. | Cut at a word boundary and add "..."; keep the full text in the List view (already there).
+
+FIX | [LOW] | prototype/ai_summary.js / main.js (F3.2 "wait bounded by the 8 s timeout") | Worst case is 8 s + 1 s + 8 s = 17 s (5xx or connection error, then retry with a fresh 8 s timeout). "Yes, continue" stays disabled meanwhile. Go back still works. | Either state "up to 17 s with one retry" in the plan/README or use one 8 s deadline for both tries.
+
+FIX | [LOW] | main.js ai:summary | Only the sender check guards it; there is no rate limit and no check that a key was set by the user in this session. A compromised page could loop calls (each replaces the previous, so no parallel spend, but sequential billed calls are possible). Risk is the same as the existing page-side key use. | Optional: refuse a new call within about 1 s of the last one, or cap calls per minute.
+
+FIX | [LOW] | Visuallizer.md F3.5 vs code | F3.5 says the renderer passes no key; the page sends the key once with ai:set-key (documented as Q6 and accepted). Doc and code disagree until the owner confirms Q6. | Update F3.5 text to "the key is handed to main once with ai:set-key and never comes back", or close Q6.
+
+FIX | [LOW] | prototype/catalog.js (easy titles, Cards.md source) | Case style is mixed: 139 of 209 easy titles use Title Case ("Show Money Nicely", "Find First Match"), the rest sentence case ("Ask for a short text"). Section 4.1 gives only sentence-case examples. | Pick one style (sentence case) and regenerate; or note Title Case as accepted.
+
+FIX | [LOW] | prototype/catalog.js (short texts) | 22 validation cards start the summary with "You find out ..." / "You stop ..." (Check Field Is Required, Validate Field Type, Match Format Pattern, Compare Two Fields, Prevent Negative Stock, ...), while the other 187 start with a verb ("Shows ...", "Adds ..."). | Reword to "Checks ...", "Stops ..." for consistency.
+
+FIX | [LOW] | prototype/catalog.js (accuracy of a few easy titles) | "Change Text Case" -> "Change Letter Size" says size, but the card changes capitals/small letters, not size. "Draft Acceptance Checklist" -> "Plan App Test List" while its summary says it tidies a suggested list. Data words (record, column, table, ID) appear in 38 easy titles; not on the jargon list, so allowed, but not plain for a non-technical reader. | Rename "Change Letter Size" to "Change Capital Letters"; review the other two; keep or replace the data words by owner choice.
+
+FIX | [LOW] | prototype/explain.js (Get Current Date And Time) | This one card has an empty errors list, so the "Can go wrong" section is hidden on its hover card. Several cards with effect "Writes saved records" are marked idempotent true (for example Define Data Table, Set Primary Key Field); that may be right (same result on a second run) but the card says "Safe to run twice". | Confirm the idempotent flag for write cards; add "none" for the empty errors case or accept.
+
+FIX | [LOW] | prototype/explainview.js (el aria-live="polite" on #explainCard) | The whole card is re-filled and unhidden on open, so a screen reader may read the full text at once, including when the card opens from a mouse hover. Not tested in a real reader (wp5 NOT VERIFIED). | Keep role=region and aria-describedby on the source; drop aria-live, or use it only for the ? / F1 path.
+
+FIX | [LOW] | prototype/app.js (render while explain card is open, F2.9) | renderCards rebuilds canvas cards (innerHTML = ''). The hover controller closes on pointerout/focusout of the old element; a render during an open card may close it, although F2.9 says it must not. Unit tests use a fake DOM; wp5 did not exercise it in Electron. | Check once by hand (select a card while its card is open); if it closes, ignore pointerout whose target is no longer connected.
+
+FIX | [LOW] | not run | Items still unverified by anyone: real Bedrock summary (ask, done, failed, abandoned, cache, retry), hover settings and keyboard (? F1 Esc, Tab) in Electron, 200-card DOM time, screen reader, touch. These are criteria F2.6, F2.10, F3.2 and F4 manual parts. | Run once by hand before the completion gate; WP6 must measure summary tokens with reported usage.
+
+NOT FOUND (checked, no defect): key in logs or errors; sender check bypass; unvalidated arg reaching URL or header; unbounded reply read;
+extra AI call; fetch in flow code; HTML injection in flow, hover or summary views; jargon-list words; length limits; duplicate easy titles.
+
+VERDICT: APPROVED WITH FIXES. 0 HIGH, 2 MED (stale key after login; consent wording/timing of the summary send), 11 LOW.
+Security items in the brief (key not on summary IPC, sender check, arg validation, size cap, timeout) pass. Fix the 2 MED, then the completion gate.

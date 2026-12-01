@@ -1,0 +1,53 @@
+﻿MEASURE 3 (MEASURER E) - CARD WAY WITH AI SUMMARY (mock transport)
+Method: app's own prototype/summary.js, flow.js, compile.js, bedrock.js (serializeGraph) in a node vm; ai_summary.js createSummaryService with a MOCK fetch (no key, no network, no Bedrock). No project file edited. Script and raw output: final_check/card_way3/measure3.js, result3.json. Also measure3_card.json. node 26, Python 3.13, Windows.
+All token numbers are ESTIMATES (chars/4). No real usage was read. Mock usage fields echo our own estimate, so they prove plumbing only.
+
+1. TEST GATE (run one at a time) - all pass
+   flow 69, hover 80, main_pure 87, meter 29, ports_logic 1247, request 84, settings 65, summary 37 = 1698 node checks, 0 failed.
+   python -m unittest discover -s tests: 169 tests OK.
+   python -m card_templates.testing: 209 of 209 cards pass.
+   --check exports (python -m card_templates.ports_export / templates_export / explain_export): all exit 0 (silent).
+   (Calling the .py files directly fails with a relative-import error; use -m.)
+
+2. SUMMARY REQUEST (system 35 tokens fixed; request body = JSON sent)
+   case                               cards  text chars  body B  input tok  +out 40  +out 60 (reserved)
+   order line, typical                 11      318 (+links)  586     115       155      175
+   23-card graph, typical              23      518 (steps only; full text >600)  785  165  205  225
+   cap hit, 11 cards, 40-char titles   11      548 (+links)  816     172       212      232
+   cap hit, 20 cards, 40-char titles   20      599           866     185       225      245
+   large graph 200 cards, steps only  200      557 (long titles) 824  175       215      235
+   large graph 200 cards, short titles 200     600           867     185       225      245
+   Input never exceeds about 185 tokens at any size (budget in Visuallizer 6: about 190). Held.
+   Building the text plus the code-made sentence: 0.02-0.15 ms (200 cards 0.10-0.15 ms) vs 5 ms budget. Met.
+   Mock calls: normal = 1 call, 586 B. One 503 then OK = 2 calls, 1172 B, attempts 2 (a retry is a second call).
+
+3. FLOW MODEL BUILD (buildFlowModel, median of 20 after 5 warm-up)
+   100 cards / 150 links: 0.69 ms (max 0.92), budget 8 ms. Met.
+   200 cards / 300 links: 1.30 ms (max 1.66), budget 20 ms. Met.
+   Order line (11 cards) 0.13 ms; 23-card graph 0.26 ms.
+   Not measured: DOM build of 100 boxes (needs Electron), hover handler timing beyond hover.test.js.
+
+4. SUMMARY SHARE OF THE SAME-TASK VIBE BASELINE (measure2_vibe.json)
+   Baseline order line: 762 in + 220.5 out = 982.5. Baseline 20-card 'Order batch helper': 830 + 691 = 1521.
+   case                                   share (out 40 expected / out 60 reserved)   20% target
+   order line typical                     15.8% / 17.8%                               met (small margin)
+   order line, one retry (2 calls)        about 31-36% (35.6% at reserved out)         NOT MET
+   23-card graph typical vs 1521          13.5% / 14.8%                               met (see caveat)
+   cap hit 20 cards vs 1521               14.8% / 16.1%                               met
+   cap hit 20 cards + one retry           32.2% (reserved out)                         NOT MET
+   cap hit order-line size (11) vs 982.5  21.6% / 23.6%                               NOT MET
+   large 200 cards vs 1521                15.5% (reserved out)                         met, but the baseline for a 200-card task was not measured
+   Generation tokens for a supported graph stay 0, so the card way total = the summary alone.
+   Without a key the summary costs 0 tokens (fallback sentence), flattering the number.
+   Against the 75% / 50% targets the summary is far below (under 36% even with a retry).
+
+5. HONEST LIMITS
+   - NOT MET at 20%: order-line-sized task with long titles (cap hit), and any run that needs a retry. Both are real code paths.
+   - Order-line typical passes with only 2-4 points of margin, on estimates. A real count could differ by more than that.
+   - Caveat on the 23-card row: graph20 is a different task from the 20-card 'Order batch helper' baseline; sizes are close, not identical.
+   - Real token counts, real Bedrock latency, summary wait time: NOT MEASURED. The 8 s timeout is longer than the vibe model step (4.4-4.8 s order line, 10 s big task), so a slow summary could break the time target. No time compliance is claimed.
+   - Task completion time (user dragging cards), the 96-run study, Electron UI, DOM build time: NOT MEASURED.
+   - Abandoned summaries (Go back) were not simulated.
+   - Output tokens are assumed (40 expected, 60 reserved), not observed.
+   - Easy titles come from catalog easy fields as app.js FLOW_TEXTS does; cap-hit cases use synthetic 40-char titles.
+   - git shows many modified files that are not mine; I only created final_check/card_way3/, measure3_card.txt, measure3_card.json.

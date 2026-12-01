@@ -1,0 +1,31 @@
+TEXT FIX NOTES (from final_check/visualizer_code_review.txt, text findings only)
+
+DONE
+1. Case style: all 209 easy titles are now sentence case (first word, ID and AI capitalised). Source: Cards.md
+   "Easy name" column. Example: "Show money nicely". All unique (case-insensitive), all <= 28 chars.
+2. Summaries: the 22 "You find out / You stop / You get / You make" summaries (cards 134-155) now start with a verb
+   ("Checks ...", "Stops ...", "Gives ...", "Makes ..."). No summary starts with "You" any more.
+3. Titles:
+   - 041 Change Text Case: "Change Letter Size" -> "Change capital letters".
+   - 196 Draft Acceptance Checklist: "Plan App Test List" -> "Tidy test ideas" (matches its summary "Tidies a suggested list").
+   - Third flagged item (data words in 38 titles: record, column, table, ID): kept as is (owner choice, not on jargon list).
+   - 192-195 also say "Plan"/"Check" for cards whose summary says "Tidies"; left as is, not in the findings.
+4. Idempotent flags (write cards). Ran each card twice on the same store and compared results and saved data:
+   - Set to False (second run fails with table_exists / duplicate_field): Define Data Table, Add Field To Table,
+     Link Tables By Relationship, Define Choice List, Add Calculated Field (card_templates/data/schema_definition.py).
+   - Kept True: Set Primary Key Field, Enforce Unique Field Value, Set Field Default Value, Enable Change History
+     Tracking, Archive Or Restore Record, Create Or Update Record, Define App Settings (saved data same after
+     2nd run; only the hidden version counter, and the "created" flag for Create Or Update, change), all 6 outbox cards.
+5. Empty errors: Get Current Date And Time now gets one line "None: this card has no known problem" (explain_export.py,
+   NO_ERROR_TEXT), so "Can go wrong" shows instead of hiding. Chosen over hiding: the card always shows the section.
+
+REGENERATED (all --check exit 0)
+python -m card_templates.manifest, ports_export, explain_export, templates_export.
+Cards.md, prototype/catalog.js, prototype/explain.js, prototype/templates.js, card_templates/manifest.json updated.
+
+TESTS (one at a time)
+- tests.test_explain_export: 15 OK (new test_sentence_case_and_verb_first; error-label test accepts NO_ERROR_TEXT).
+- card_templates.testing: 209 of 209 pass.
+- unittest discover tests: 169 OK (first run had 2 manifest failures from the flag change; fixed by regenerating manifest).
+Not run: node suites (flow, hover, summary): no JS touched. app.js, flow*.js, explainview.js, main.js untouched.
+Risk: hover.test.js/real Electron not re-run with the new "None: ..." errors line.

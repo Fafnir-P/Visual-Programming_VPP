@@ -1,0 +1,6 @@
+Changed cards (old -> new):
+136: Check Detail Looks Right | You find out if a detail looks like an email, phone number or set shape. -> Check Detail Looks Right | You find out if a detail looks like an email, a phone number or a code.
+145: Check Start Is Before End | You find out if a start date comes before an end date. -> Check Start Is Before End | You find out if a start date is not later than an end date.
+186: Check a result is usable | Says no to a result that is old or belongs to a different item. -> Check a result is usable | Says no to a result that is out of date or is for a different item.
+189: Mark an item done or failed | Marks an item as done or failed, based on the result you entered. -> Mark an item done or failed | Marks an item done or failed, as you choose, and saves the result you entered.
+191: Show items still waiting | Shows the items that still wait for you to finish a job outside the app. -> Find items still waiting | Picks out the items that still wait for a job outside the app, and counts them.

@@ -14,7 +14,7 @@ GROUP = "Schema Definition"
     outputs=["table_name"],
     phase="generation",
     effects=["writes_store"],
-    idempotent=True,
+    idempotent=False,
     role="data",
     examples=[
         {
@@ -50,7 +50,7 @@ def define_data_table(ctx, *, table: str, description: str = "", if_exists: str 
     outputs=["field_name"],
     phase="generation",
     effects=["writes_store"],
-    idempotent=True,
+    idempotent=False,
     role="data",
     examples=[
         {
@@ -141,7 +141,7 @@ def set_field_default_value(ctx, *, table: str, field: str, default_value) -> di
     outputs=["field_name"],
     phase="generation",
     effects=["writes_store"],
-    idempotent=True,
+    idempotent=False,
     role="data",
     examples=[
         {
@@ -188,7 +188,7 @@ def link_tables_by_relationship(ctx, *, from_table: str, field: str, to_table: s
     outputs=["field_name"],
     phase="generation",
     effects=["writes_store"],
-    idempotent=True,
+    idempotent=False,
     role="data",
     examples=[
         {
@@ -229,7 +229,7 @@ def define_choice_list(ctx, *, table: str, field: str, choices: list, type: str 
     outputs=["field_name"],
     phase="generation",
     effects=["writes_store"],
-    idempotent=True,
+    idempotent=False,
     role="data",
     examples=[
         {

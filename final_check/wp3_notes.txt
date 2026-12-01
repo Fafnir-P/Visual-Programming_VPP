@@ -1,0 +1,31 @@
+WP3 Hover explanation - notes
+
+Built (only these 4 files; app.js, index.html, style.css untouched):
+- prototype/explainview.js  globals: createHoverController, placeExplainCard, explainSections, mountExplain
+  * createHoverController: pure state machine, fake-timer friendly. Events enter/leave/focus/blur/enterCard/leaveCard/
+    cancel(reason)/press/release/key(name,key,rect)/closeNow/destroy. Delay may be a function (setting); 0 = off.
+    Keys are strings ("cat:<id>", "node:<id>"), so render() rebuilding cards does not break it.
+    cancel reasons pointerdown/dragstart/dialog/blur/click close an open card; wheel/scroll/key only stop a pending timer.
+  * placeExplainCard(sourceRect, canvasRect, cardSize, {viewportHeight}): pure; left-half/sidebar source -> right half, else left;
+    max 520 wide, 70% viewport high, top clamped.
+  * explainSections(ExplainView) -> plain sections; DOM built with textContent only (no innerHTML).
+  * mountExplain(rootEl, {getExplain, getSettings, ...}) -> {wire(containers), destroy(), handleKey(event), cancel(reason), controller, element}.
+    getSettings(): hoverDelayMs (default 2000, 0 = off), hoverEnabled (false = off).
+- prototype/explain.css  (#explainCard, 120 ms fade, no fade under prefers-reduced-motion)
+- tests/hover.test.js, tests/fixtures/explain_fixture.js (5 cards, getExplainFixture)
+
+WP5 contract:
+- Source elements need data-explain-key="cat:<id>" / "node:<id>" and data-explain-title="<technical title>", and tabindex="0".
+- Call handle.wire([#catalogList, #canvas]). Document keydown is bound by default (bindKeys:false to turn off and call
+  handle.handleKey(e) from app.js instead). ? and F1 still work when hover is off. Typing in inputs is ignored except Esc.
+- Call handle.cancel('dragstart') / cancel('pointerdown') from drag, link-draft and sidebar-drag starts; cancel('dialog') when a dialog opens.
+- Load order: after catalog.js/templates.js/explain.js; link explain.css.
+
+Tests: node tests/hover.test.js = 77 passed, 0 failed.
+Existing suites run, all pass: ports_logic 1247, request 84, meter 17, main_pure 12, settings 65, python unittest 168 OK.
+
+Not done / not checked:
+- No real Electron window run; DOM layer only smoke-tested with a small fake DOM (placement, aria, reduced-motion look are manual, F2.10).
+- Real texts and getExplain from WP1 not used (fixture only); settings-tab toggle and delay field are WP5.
+- Touch (long press) untested on a device. If a half of the canvas is under 240 px, the card may overlap the source (shortcut noted in code).
+- No hover test for scroll inside the card itself beyond a target check.

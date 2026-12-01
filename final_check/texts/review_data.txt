@@ -1,0 +1,4 @@
+CHANGES NEEDED
+129: summary false vs code: the card only checks and returns can_delete yes/no, it does not stop or delete anything -> easy "Check If a Record Can Go" | "Checks if a record can be deleted, or if other records still use it."
+116: "same key" is vague for a non-programmer (code matches on the ID column by default) -> easy keep "Add or Change a Record" | "Changes the record with the same ID, or adds a new one if none matches."
+Other cards (103-115, 117-128, 130-133): meaning matches code; titles <=28 chars, verb/plain noun start; summaries <=100 chars, one sentence, end with "."; no jargon-list word; titles unique across all final_check/texts/*.tsv (checked by script, no duplicates).

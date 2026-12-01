@@ -146,10 +146,10 @@ class CardsMd(unittest.TestCase):
         self.assertEqual(len(rows), len(REGISTRY))
         for line in rows:
             cells = [c.strip() for c in line.split("|")[1:-1]]
-            self.assertEqual(len(cells), 7, line)
+            self.assertEqual(len(cells), 9, line)
             spec = REGISTRY[cells[1]]
             ports = P.ports_for_card(spec)
-            for cell, side in ((cells[5], "in"), (cells[6], "out")):
+            for cell, side in ((cells[7], "in"), (cells[8], "out")):
                 expected = [P.port_text(p, side) for p in listed(ports["inputs" if side == "in" else "outputs"])]
                 self.assertEqual(cell.split("<br>") if cell != "none" else [], expected, spec.name)
 

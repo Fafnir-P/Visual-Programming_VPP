@@ -1,0 +1,29 @@
+﻿WP5 notes (integration of flow, hover, summary)
+
+BUILT
+- prototype/index.html: flow.css, explain.css, explain.js, summary.js, flow.js, flowview.js, explainview.js loaded in the plan order; #rightColumn/#flowPanel/#flowError; toolbar "Hide flow"; Hide button in the settings panel; hover switch + delay (seconds, 0.5-10) in the Model tab; Generate dialog now has the summary box, "Go back" and "Yes, continue" (disabled until a sentence shows); stale CSP comment replaced; CSP unchanged.
+- prototype/app.js: FLOW_TEXTS/CATALOG_BY_TITLE helpers; flow (mountFlow, rAF-coalesced scheduleFlow from render(), model rebuilt only when flowSignature changed, compileMainPy only then, try/catch shows "Flow chart not available"); flow box click -> focusNode; getExplainView (CATALOG + CARD_TEMPLATES + EXPLAIN) and mountExplain (bindKeys false; handleKeyDown passes keys first, skipped while a dialog is open); cancelExplain from startDrag, beginDraft, canvas mousedown, sidebar dragstart, dialog open; cards: easy title, summary line, tabindex 0, data-explain-*, technical name in title attribute, focus kept after render(); sidebar: 3 lines, search over title+easy+short; order list uses easy titles; Generate: resetMeter moved here, summary box, vpAI.summary (no key arg), key handed to main via vpAI.setKey on key-field change and before each summary call, cache by input+model, usage/wait recorded with purpose summary, Go back/Esc -> vpAI.abort + abandoned record; runGeneration no longer resets the meter and records purpose generation.
+- prototype/style.css: --right-w, canvas/legend/messages offsets, #rightColumn, settings overlay in the column, card/sidebar text styles, summary box, disabled button.
+- README.md: test list and a short feature section.
+
+TESTS (one at a time, all pass)
+- node tests: flow 67, hover 77, main_pure 87, meter 29, ports_logic 1247, request 84, settings 65, summary 35 (0 failed).
+- python -m unittest discover -s tests: 168 OK. python -m card_templates.testing: 209 of 209.
+
+ELECTRON RUN (scratch final_check/ui_check/shot_main.js, no preload so no vpAI = guest path; run once per width, SHOT_W env)
+- 1100 px: right column open, flow chart, settings overlay, hover card at 2.4 s (opened with real text), Generate dialog shows app sentence, label "Written by the app, not AI (no API key)", "Nothing is sent.", Continue enabled. Canvas is 460 px wide. Screenshots: final_check/ui_check/w1100_*.png.
+- 900 px: column starts closed (toolbar says "Show flow"), canvas 580 px, settings panel at top right as before. Screenshots: w900_*.png. (Window opened with useContentSize; with a window frame the inner width is a bit under 1100, so a 1100 px outer window also starts closed.)
+- No console errors in the run (console.txt only has the hover debug line).
+
+FOUND IN OTHER WPs (not edited)
+1. flowview/flow.css: in the screenshot the unselected boxes are dark with white text, and the selected box (step 5) is pale with white text: low contrast. WP2.
+2. explain.css: the open explain card looks see-through over the canvas (text of cards shows behind it) in the 2.4 s screenshot. WP3, check opacity/background.
+3. Flow box tag "App cannot wire: the ..." is cut off at the box edge; the full text is only in List view. WP2.
+4. The step-3 gap in the test graph came from two Enter Number cards with the same name setting: real app behaviour, not a bug.
+
+NOT VERIFIED
+- Real Bedrock summary (no key): the asking, done, failed and abandoned paths, cache hit, retry recording are not run in Electron; only the no-key path was seen. Code paths use the WP4 result shape (ok, sentence, usage, code, attempts, waitMs) read from notes, not from a live call.
+- Hover settings (switch, delay) and keyboard (? F1 Esc, Tab to cards) not exercised in Electron.
+- Drag-cancel of the explain card, 200-card performance in the real DOM, DOM build time of the flow, screen reader: not checked.
+- Hover/delay setting is kept in memory only (resets on restart).
+- jsdom not used.

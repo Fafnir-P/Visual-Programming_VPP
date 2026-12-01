@@ -1,0 +1,39 @@
+CAPFIX NOTES - summary text cap lowered, retry made rarer
+All token numbers are ESTIMATES (chars/4). System text = 35 tokens. Output: 40 expected / 60 reserved (maxTokens).
+Baselines (measure2_vibe): order line 982.5 tokens; 20-card task 1521 tokens. No real Bedrock call was made.
+
+CHANGES
+- Text cap 600 -> 380 chars: ai_summary.js MAX_TEXT, prototype/summary.js SUMMARY_MAX_TEXT. Same rule as before: full text
+  (Steps + Links) if it fits, else steps only, else "... and N more steps". Step titles are still cut at 40 chars.
+- Retry: ai_summary.js shouldRetry now retries ONLY a connection error (no reply at all), once. HTTP 5xx is no longer
+  retried (429, 4xx, timeout, user abort were already not retried). A retry is still a second call: attempts = 2,
+  and app.js/meter still record two summary calls (unchanged, tested in meter.test.js).
+- app.js, meter.js: no change needed.
+- Visuallizer.md: F3.4, F3.10, section 3.8, section 6 budget and share table, test list, risk row updated.
+- Tests: main_pure.test.js (380 ok / 381 refused; 5xx no retry, connection error one retry, at most one retry),
+  summary.test.js (cap 380; order-line size with 40-char titles <= 380 chars and <= 195 tokens). Run one at a time:
+  main_pure 89 pass, summary 38 pass, meter 29 pass, 0 failed.
+
+REQUEST SIZES (input = 35 + text/4)
+  max text 380 chars -> input at most about 130 tokens at any graph size (was about 185).
+  Measured with buildSummaryInput: 11 cards x 40-char titles 379 chars, 95+35 = 130; 20 cards 380 chars, 130;
+  200 cards 337 chars (steps only), 120; 23 cards x 20-char titles 368 chars, 127. Order line typical 318 chars, 115 (unchanged).
+
+SHARES
+case                                      calls  tokens (40 out / 60 out)   share of baseline          20% target
+order line typical                          1     155 / 175                 15.8% / 17.8%              met (unchanged)
+order line, cap hit (11 cards, long titles) 1     170 / 190                 17.3% / 19.3% (was 21.6/23.6) met, margin under 1 point at 60 out
+20-card, cap hit (vs 1521)                  1     170 / 190                 11.2% / 12.5%              met
+order line + 1 retry (connection error)     2     310 / 350                 31.6% / 35.6%              NOT MET
+order line cap hit + 1 retry                2     340 / 380                 34.6% / 38.7%              NOT MET
+20-card cap hit + 1 retry                   2     340 / 380                 22.4% / 25.0%              NOT MET
+HTTP 5xx                                    1     as the 1-call rows        as the 1-call rows         met (no retry; user sees the app sentence)
+
+HONEST LIMITS
+- A retry still roughly doubles the cost, so any run that retries misses 20%. It is now rarer: only a connection
+  error with no reply, never a 5xx. No compliance is claimed for any retry case.
+- Cap-hit order-line case passes by under 1 point at the reserved 60 output tokens; estimates can be off by more.
+- Cost of the lower cap: with long titles or large graphs the sentence is built from fewer listed steps and no links line sooner,
+  so it may describe the program less fully. Not tested against a real model for sentence quality.
+- Not measured: real tokens, real wait time, a retry in real Bedrock, Electron. Node tests only.
+- Other test files (flow, hover, ports_logic, request, settings) and Python tests were not re-run; they do not touch these values.

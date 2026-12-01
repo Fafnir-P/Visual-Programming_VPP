@@ -1,0 +1,5 @@
+CHANGES NEEDED
+025: summary says "every detail" but code (show_detail_view) shows only the fields listed in each section -> easy: Show full details | short: Shows chosen details of one record, grouped in sections with titles.
+032: title "Ask Are you sure" reads broken (no punctuation, odd grammar) -> easy: Ask before going on | short: Asks the user to say yes or cancel before something happens.
+022: "the user can sort" is only true when the sortable setting is on (default off) -> short: Shows rows of data in a table, and can let the user sort by column.
+Other 31 cards OK: meaning matches code, titles <=28 chars and unique across backend_a, backend_b, data, triggers and ui, summaries <=100 chars, one sentence, end with ".", no jargon-list word.

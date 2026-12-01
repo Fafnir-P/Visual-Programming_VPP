@@ -1,0 +1,6 @@
+203 summary: Takes the user back to the list they came from. -> Adds a Back button that sends the user to the list screen.
+204 easy: Open a Small Pop-Up -> Open a Pop-Up Box
+204 summary: Shows a small box over the page, so the user stays where they are. -> Shows a box over the page, so the user stays where they are.
+208 summary: Shows a list of items that are low, late or past a limit. -> Shows the items you give it that need attention, like low stock or late orders.
+Script check: easy <=28, summary <=100, ends ".", no jargon word, no duplicate easy titles across texts/*.tsv. All pass.
+Not checked: code re-read (relied on review_navigation.txt findings).

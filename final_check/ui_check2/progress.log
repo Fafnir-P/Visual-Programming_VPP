@@ -1,0 +1,30 @@
+F2.4 hover 2s opens large card | PASS | closed at 1.5s=true; opened after ~2007 ms (in-page over->open {"ms":2005,"src":"over:node:node_4"}); text(411 chars)="×Calculate Percentage Of TotalFind share of total - Backend Processing / CalculationsWhat it doesDivides a value by a sum and expresses the result as a percentage.Inputsvalue: Number, bluetotal: Number, blueOutputspercentage: Number, blue, optional, several li"
+F2 placement/opacity (manual criterion) | PASS | {"l":332,"t":250,"r":638,"b":723,"iw":1400,"ih":900,"bg":"rgb(255, 255, 255)","op":"1","z":"60"}
+F2.8 mouse leaves closes (300 ms grace) | PASS | open at +150ms=true; closed at +650ms=true
+F2.6/F2.8 Esc closes | PASS | open before=true; after Esc=false
+Tab reaches a canvas card | PASS | after 1 Tab presses focus is {"cls":"card","id":"","key":"node:node_1","title":"App Start","tag":"DIV"}
+F2.6 ? opens card of focused card at once | PASS | open before ?=false; after ? =true; text="×App StartStart the app - Triggers / Orchestration / Start and EndWhat it doesTh"; Esc then open=false
+F2.6 F1 opens card of focused card at once | PASS | after F1 open=true; closed after Esc=true
+F2.6 keyboard focus 2 s opens card | PASS | open after focus rest 2.4 s = true (focus=Enter Number); events [["open",9037.2],["close",9282.5],["open",9434.4],["close",9636.7],["focus:node:node_2",9788.7],["open",11790.9]]
+F2.12 hover switch off = no hover card | PASS | state after click={"checked":false,"st":false,"delayDisabled":true}; card opened after 2.6 s hover=false
+F2.12 delay 0.5 s works | PASS | setting {"v":"0.5","ms":500,"en":true}; opened after ~509 ms (poll); in-page over->open {"ms":502,"src":"over:node:node_5"}; events [["open",15640.1],["close",15742.1],["down",16293.8],["over:cat:catalog_002",16510.6],["over:node:node_5",16749.4],["open",17251]]
+F2.12 delay 4 s works | PASS | setting {"v":"4","ms":4000,"en":true}; closed at 3 s=true; opened after ~4012 ms (poll); in-page over->open {"ms":502,"src":"over:node:node_5"}; events [["over:cat:catalog_002",16510.6],["over:node:node_5",16749.4],["open",17251],["close",17260.4],["over:node:node_5",18020],["open",22020.9]]
+F2.12 bad delay snaps back | PASS | 99 -> {"v":"4","ms":4000,"en":true}; abc -> {"v":"4","ms":4000,"en":true}
+F2.12 setting persists after restart | NOT RUN | wp5_notes: kept in memory only; not restarted here
+F2.9 render()/select while open keeps card open | PASS | open before=true; after selectNode+render()=true
+F2.5/F2.8 real click on the card selects it and closes the large card | PASS | open after click=false; selected=node_5
+F2.5 drag cancels pending timer | FAIL | moved card to {"x":120,"y":160} (was 40,120); card open during drag=true; open 2.6 s after release with mouse resting on the card=true; events [["over:node:node_5",22752.5],["open",24754.7],["over:node:node_5",25157.2],["close",25503.2],["down",25503.2],["focus:node:node_5",25504.4],["focus:node:node_5",25506.7],["over:node:node_5",25511],["over:node:node_2",26515.1],["down",27317.3],["focus:node:node_2",27317.4],["open",29319.5]]
+F2.8 drag start closes an open card | PASS | open before=true; open while dragging=false; events [["focus:node:node_2",27317.4],["open",29319.5],["close",32844.7],["over:node:node_3",33348.9],["open",35350.7],["close",35750.1],["down",35750.1],["focus:node:node_3",35751]]
+F2.4 sidebar item hover 2 s opens card | PASS | item=Enter Text; open=true; text starts "×Enter TextAsk for a short text - UI / Interface / Form Inpu"
+F2.5 wheel cancels pending timer | PASS | open 2.5 s after wheel (mouse still on card) = false
+F1.1/F1.9 add card updates flow within a frame | PASS | boxes 5->6, cards 5->6, 2 frames after add took 10.1 ms
+F1.4/F1.9 linking cards updates flow (via state edge + render; real port drag did not make an edge) | PASS | flow edges 6->7; real drag edges state 3; ports found [{"x":1020,"y":192,"cls":"port input-port cls-control","p":"_start"},{"x":1260,"y":192,"cls":"port output-port cls-control","p":"_done"}]
+F1.9 delete card updates flow | PASS | boxes 6->5; edges 7->5
+F1.9 Delete key removes card and flow follows | PASS | boxes 5->4
+F1.6 click flow box selects + scrolls to card | PASS | box {"x":1158,"y":250,"label":"Step 5: Show money nicely. Problem: Needs: value (Number)"}; result {"sel":"node_7","sl":2140,"st":1165,"selClass":true,"cardSel":true}
+F1.7 flow keyboard (arrows, Enter, Esc) | PASS | one tab stop=1; focus after Down: Step 2: Ask for a number; after Right: Step 3: Find share of total. Problem: Needs: total (Number); Enter selected node_4; after Esc focus is BODY#.sidebar-open flow-op
+F1.8 List view shows plain sentences | PASS | {"n":9,"first":["Step 1: Start the app. The app starts here. Problem: Nothing starts from here.","Step 2: Ask for a number.","Step 3: Find share of total. Uses value from step 2. Problem: Needs: total (Number). Problem: App cannot wire: required input \"total\" has no link.","Step 4: Show money nicely. Uses percentage from step 3."],"svgHidden":[0]}
+F1.8 SVG role=img + aria-label | PASS | {"role":"img","label":"Flow chart: 5 steps, 6 problems"}
+F3.1/F3.3 Generate dialog without key: fallback sentence labelled not AI, Continue enabled | PASS | at open {"dlg":"confirmDialog","text":"This program has 5 steps. It starts with Ask for a number, then Find share of total and 1 more step, and ends with Show money nicely.","label":"Written by the app, not AI (no API key)","tokens":"Nothing is sent.","cont":false}; after 0.6 s {"dlg":"confirmDialog","text":"This program has 5 steps. It starts with Ask for a number, then Find share of total and 1 more step, and ends with Show money nicely.","label":"Written by the app, not AI (no API key)","tokens":"Nothing is sent.","cont":false}
+F3.2 With API key: asking/AI label/retry/abandoned/cache | NOT RUN | no real Bedrock key or network allowed; only no-key path exercised through real preload/main
+F3.2 Esc closes Generate dialog | PASS | open dialog after Esc: null

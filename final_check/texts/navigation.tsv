@@ -1,0 +1,8 @@
+202	Open a Full Detail Page	Shows all the details of one item on its own page.
+203	Go Back to the List	Adds a Back button that sends the user to the list screen.
+204	Open a Pop-Up Box	Shows a box over the page, so the user stays where they are.
+205	Show Key Totals in a Table	Shows the main totals and counts in a simple table.
+206	Show a Chart by Date	Shows a line or bar chart of how a number changes over time.
+207	Show Totals by Group	Shows totals and counts for each group, like each category or place.
+208	List Items Needing Attention	Shows the items you give it that need attention, like low stock or late orders.
+209	Make a Page Ready to Print	Shows the page clean for paper, with no menus or buttons.

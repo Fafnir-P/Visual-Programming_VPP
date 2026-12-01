@@ -1,0 +1,20 @@
+Style fix notes (wp5 "FOUND IN OTHER WPs" items 1-3)
+
+1. Low contrast on flow boxes. Cause: box kind class "flow-step" also matched the
+   round step-number rule (dark background, white text), so every step box was dark.
+   Fix (prototype/flow.css): number rule now ".flow-box > span.flow-step"; boxes get
+   explicit color (var --flow-box-fg, #1f2933); selected box: #cfe3ff background,
+   #0b1f3a text, bold.
+2. See-through explain card. prototype/explain.css: background-color var(--card-bg,#fff),
+   background-image none, text var(--card-fg), opacity always 1 and the fade
+   transition removed (the screenshot was taken mid-fade). Transition lines left for
+   reduced-motion are harmless.
+3. Cut-off tag. prototype/flowview.js: badge span gets a title with all badge texts;
+   box title is "<title> - <badge texts>". flow.css: badge font 11px, darker colour.
+   The text still ends with an ellipsis in the box; the full text shows on hover and in List view.
+
+Files touched: flow.css, flowview.js, explain.css only. Tests untouched.
+Tests (one at a time): tests/flow.test.js 67 passed; tests/hover.test.js 77 passed.
+Screenshot: SHOT_W=1100 shot_main.js ran; final_check/ui_check/w1100_3_hover.png viewed:
+boxes readable, selected box clear, explain card opaque.
+Not checked: other widths, dark theme (the --card-bg/--flow-box-bg variables are not defined anywhere yet), other tests.

@@ -1,0 +1,9 @@
+CHANGES NEEDED
+042: summary says "prefix plus a count"; "prefix" is not a plain word -> suggested easy: Make a New ID Code | short: Gives each new entry its own code, such as a letter and a running number.
+043: "website part" is wrong; code returns the text after the @ (e.g. gmail.com), and errors if there is no dot -> suggested easy: Get Name After the @ | short: Gives you the part of an email address that comes after the @ sign.
+052: title "Mark Odd Entries" reads as odd/even numbers; code flags values outside a low/high range (and non-numbers) -> suggested easy: Flag Unusual Entries | short: Marks entries whose number is lower or higher than the range you set.
+054: title "Pick One Detail (list)" has odd brackets and is unclear -> suggested easy: List One Detail Per Entry | short: Takes one detail from every entry and gives you them as a list.
+
+Other 30 cards (035-041, 044-051, 053, 055-068): meaning true against code, rules met.
+Mechanical check (script): all titles <=28 chars, all summaries <=100 chars and end with ".", no 4.3 jargon word, no title repeated across all six final_check/texts/*.tsv.
+New titles above (Make a New ID Code kept; Get Name After the @, Flag Unusual Entries, List One Detail Per Entry) are 28 chars or fewer and not used in any other TSV.

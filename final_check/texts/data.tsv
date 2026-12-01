@@ -1,0 +1,31 @@
+103	Create a Table	Makes a new table with a name, ready to hold your records.
+104	Add a Column to a Table	Adds a named column to a table, with a type and simple rules.
+105	Set a Column Starting Value	Sets the value a column gets by itself when a new record is made.
+106	Connect Two Tables	Links two tables so a record in one can point to a record in the other.
+107	Make a Pick-From List	Makes a drop-down list of allowed values for a column.
+108	Add a Worked-Out Column	Adds a column that works out its value from other columns using your formula.
+109	Keep Record History	Makes a table remember the last few versions of each record and when they changed.
+110	Save App Options	Keeps your app-wide options, like currency, together in one saved record.
+111	Add One Record	Adds one new record to a table using the values you give.
+112	Find Record by Its Number	Gets one record from a table using its own ID number.
+113	Change a Record	Changes some values in one record that you pick.
+114	Remove a Record	Removes one record from a table, unless other records still point to it.
+115	Add Many Records	Adds a whole list of records to a table in one go.
+116	Add or Change a Record	Changes the record with the same ID, or adds a new one if none matches.
+117	Hide or Bring Back a Record	Puts a record away without deleting it, or brings it back, as you choose.
+118	Copy a Record	Makes a new record by copying one, so you can tweak a few values.
+119	Change One Column in Many	Sets one column to a new value in many records at once.
+120	Remove Many Records	Removes many chosen records at once.
+121	Go Back to an Older Record	Puts a record back to an earlier saved version.
+122	Find Records That Match	Gets the saved records that match your conditions.
+123	Combine Two Tables	Joins matching records from two linked tables into one list.
+124	Search Records for Words	Finds saved records that contain the words you type.
+125	Group and Total Records	Groups saved records by a column and gives totals, averages or counts.
+126	Pick the ID Column	Chooses the column that gives every record its own unique ID.
+127	Block Repeated Values	Makes the table refuse two records with the same value in a column.
+128	Check a Linked Record Exists	Checks that a value points to a record that really exists.
+129	Check If a Record Can Go	Checks if a record can be deleted, or if other records still use it.
+130	Load Records From a File	Loads records into a table from a file you choose.
+131	Save a Table to a File	Saves a table's records to a file that you pick.
+132	Fill Table With Examples	Fills a table with example records so you can test your app right away.
+133	Read a Chosen File	Passes on the text of a file you chose, after checking its name and size.

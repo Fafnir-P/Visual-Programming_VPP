@@ -1,0 +1,10 @@
+192	Plan Table Fields	Checks and tidies a suggested list of fields for a new table.
+193	Check Made-Up Test Rows	Checks that suggested example rows fit your table before you use them.
+194	Match Imported Columns	Tidies a suggested match between imported columns and your table fields.
+195	Plan Field Checks	Tidies suggested checks, such as required or length, for each field.
+196	Plan App Test List	Tidies a suggested list of things to try in the finished app.
+197	Add App Description	Keeps a short, plain description of what the app does.
+198	Add Field Hints	Keeps short help notes for each field, and refuses notes that are too long.
+199	Write Question For AI	Fills your fields into a question you can copy into an AI tool.
+200	Paste AI Answer	Takes the answer you paste from an AI tool and keeps it as text, a list or data.
+201	Check AI Answer Fits	Tells you if a pasted AI answer has the parts you expect.

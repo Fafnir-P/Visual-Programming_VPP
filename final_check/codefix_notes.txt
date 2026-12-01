@@ -1,0 +1,18 @@
+CODEFIX NOTES (fixes for final_check/visualizer_code_review.txt)
+
+MED 1 stale lastSentKey: DONE. prototype/app.js syncAIKey now always calls vpAI.setKey; lastSentKey removed.
+  Test: tests/summary.test.js (syncAIKey sends same key twice; no lastSentKey in app.js).
+MED 2 consent wording: DONE. summaryTokenLine now "Sending one small request, about N tokens." (summary.js, test, Visuallizer.md A3/F3.1/section 3).
+  README and Visuallizer.md F3.2 say the Generate click is the consent.
+LOW port names fallback: DONE. flow.js flowPortLabel turns an id into words (line_total -> line total) in badges and "Uses ..." list. Test in flow.test.js.
+LOW gap badge cut: DONE. flow.js flowCut cuts at a word boundary and adds "...". Test in flow.test.js (old cut test updated to 60+3).
+LOW worst case 17 s: DONE by documenting (README, Visuallizer.md F3.2). Code kept.
+LOW F3.5 doc text: DONE. F3.5 now says the page hands the key to main once with ai:set-key, and it never comes back.
+LOW aria-live: DONE. Removed from explainview.js and from Visuallizer.md section on the element. Test: card has no aria-live.
+LOW render closes open hover card: DONE. explainview.js onOut/onFocusOut ignore a target with isConnected === false. Test in hover.test.js.
+LOW rate limit on ai:summary: SKIPPED, parked as asked (no change to main.js).
+Other LOWs (catalog/explain text, unrun manual checks): not mine; text ones belong to the texts worker, manual Electron/Bedrock checks not run.
+
+TESTS (one at a time): flow 69, hover 80, summary 37, main_pure 87, meter 29, settings 65, request 84, ports_logic 1247 all pass.
+Python unittest: 7 failures, all "out of date" checks for Cards.md / catalog.js / explain.js, which the other worker is regenerating. Not caused by this work.
+NOT CHECKED: real Electron run of the hover-render fix (fake DOM only); main.js not changed.

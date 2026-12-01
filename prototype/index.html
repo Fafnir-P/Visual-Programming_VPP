@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Generation phase: widen connect-src to the Bedrock host or a local proxy. -->
+    <!-- Model calls go through main.js IPC; connect-src stays 'self'. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
     <title>Visual Programming Prototype</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="flow.css">
+    <link rel="stylesheet" href="explain.css">
 </head>
 <body class="sidebar-open">
     <div id="toolbar">
         <button id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="true">Hide Sidebar</button>
+        <button id="flowToggle" type="button" aria-controls="rightColumn" aria-expanded="true">Hide flow</button>
         <span id="status" aria-live="polite"></span>
         <span id="userLabel"></span>
         <button id="authBtn" type="button" hidden>Sign in</button>
@@ -60,6 +63,13 @@
                 <p class="hint">Snapshot of Bedrock text models. If one is missing, use Custom model ID.</p>
             </div>
             
+            <div class="form-group">
+                <label for="hoverEnabled"><input id="hoverEnabled" type="checkbox" checked> Explain a card when I rest the mouse on it</label>
+                <label for="hoverDelay">Wait before the explanation shows (seconds)</label>
+                <input id="hoverDelay" type="number" min="0.5" max="10" step="0.5" value="2">
+                <p class="hint">Press ? or F1 on a focused card to open it at once. Esc closes it.</p>
+            </div>
+
             <p id="routeInfo" class="hint route-info"></p>
             <p id="bedrockStatus" class="status-line">API key: not set</p>
         </section>
@@ -72,8 +82,16 @@
         </div>
     </div>
 
+    <aside id="rightColumn" aria-label="Program flow">
+        <p id="flowError" class="flow-error" role="alert" hidden></p>
+        <div id="flowPanel"></div>
+    </aside>
+
     <aside id="settingsPanel" aria-labelledby="settingsTitle" hidden>
-        <h2 id="settingsTitle"></h2>
+        <div class="settings-head">
+            <h2 id="settingsTitle"></h2>
+            <button id="settingsHide" type="button" class="mini-btn">Hide</button>
+        </div>
         <div id="settingsFields"></div>
     </aside>
 
@@ -108,10 +126,15 @@
     <dialog id="confirmDialog" aria-labelledby="confirmDialogTitle">
         <h2 id="confirmDialogTitle">Confirm build is complete</h2>
         <div id="confirmDialogContent"></div>
-        <p class="hint">Generation is not enabled in this version.</p>
+        <div id="summaryBox" aria-live="polite">
+            <h3 class="summary-head">What this program does</h3>
+            <p id="summaryText"></p>
+            <p id="summaryLabel" class="hint"></p>
+            <p id="summaryTokens" class="hint"></p>
+        </div>
         <div class="dialog-buttons">
-            <button id="confirmCancelBtn" type="button">Cancel</button>
-            <button id="confirmGenerateBtn" type="button" class="primary-btn">Yes, the build is complete</button>
+            <button id="confirmCancelBtn" type="button">Go back</button>
+            <button id="confirmGenerateBtn" type="button" class="primary-btn" disabled>Yes, continue</button>
         </div>
     </dialog>
 
@@ -145,6 +168,7 @@
 
     <script src="catalog.js"></script>
     <script src="templates.js"></script>
+    <script src="explain.js"></script>
     <script src="ports.js"></script>
     <script src="prompt.js"></script>
     <script src="meter.js"></script>
@@ -152,6 +176,10 @@
     <script src="auth.js"></script>
     <script src="compile.js"></script>
     <script src="bedrock.js"></script>
+    <script src="summary.js"></script>
+    <script src="flow.js"></script>
+    <script src="flowview.js"></script>
+    <script src="explainview.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

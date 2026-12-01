@@ -1,0 +1,4 @@
+APPROVED
+Cards 192-201 checked against card_templates/ai/build_time_assistance.py and human_ai_loop.py.
+Meaning true for all 10. Titles <=28 chars, verb start, no duplicate across final_check/texts/*.tsv.
+Summaries <=100 chars, one sentence, end with ".", no jargon-list word. Plain words.

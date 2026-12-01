@@ -1,0 +1,20 @@
+F2.5 fix: click/drag focus no longer starts the 2 s explain timer
+================================================================
+Changed: prototype/explainview.js only (app.js not touched).
+- New flag pointerHeld in mountExplain. Set on pointerdown (outside the explain card) and on dragstart.
+  Cleared on pointerup, pointercancel and any key (handleKey).
+- onFocusIn returns early while pointerHeld, so a focus caused by a mouse press or drag does not call controller.focus.
+- Tab focus (no pointer held) still starts the 2 s timer, as in Visuallizer.md section 2.
+- Hover timer was already cancelled on pointerdown/dragstart; only the focus path re-armed it.
+
+Tests: tests/hover.test.js, 4 new checks (77 -> 84 passed, 0 failed):
+- focus right after a mouse pointerdown: no card, nothing pending
+- focus during dragstart: no card
+- after pointerup, keyboard focus: hidden at 1999 ms, open at 2000 ms
+Other suites: flow 69, main_pure 89, meter 29, ports_logic 1247, request 84, settings 65, summary 38, all 0 failed.
+Python unittest (tests/): 169 OK.
+
+Not verified:
+- Real Electron window (fake DOM only). Not re-run: electron_check F2.5 drag probe.
+- Real browser event order (pointerdown before focusin) is assumed from the spec; Electron probe log in electron_check.txt (down, then focus 0.1 ms later) agrees.
+- Touch long press, and a drag where pointerup never fires (flag would stay set until the next pointerup or key press; then a Tab press clears it first via keydown).

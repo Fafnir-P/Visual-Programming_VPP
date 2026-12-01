@@ -1,0 +1,7 @@
+CHANGES NEEDED
+097: summary wrong. Template only checks if the value is empty (is_blank) and then gives the default; it never sees a failed step -> easy "Use A Backup Value" (keep) | "Gives your backup value when the value you get is empty."
+075: summary wrong. Template always writes a label: the first matching keyword's tag, else the default (empty if none set). It is not "when it has a keyword", and only the first match counts -> easy "Tag Text By Keywords" (keep) | "Adds a tag to each item, picked by the first of your keywords found in its text."
+080: summary says "when you test the app", which is not in the template. It returns the app clock's date, time and both together -> easy "Get Today And Now" (keep) | "Gives you today's date and the time right now."
+074: summary says "letters", but the template keeps only a-z, A-Z, 0-9 and white space, so accented letters (e, u, n with marks) are removed too -> easy "Clean Up Odd Symbols" (keep) | "Removes odd symbols from text and keeps English letters, numbers and spaces."
+(minor, no change needed) 088/089/093 summaries leave out the no-match path that exists; acceptable but could add "or to a no-match path".
+Checked OK: all 34 rows: title <=28 chars, summary <=100 chars, one sentence ending ".", no 4.3 jargon word, titles unique across all 9 final_check/texts/*.tsv (case-insensitive). Meaning matches template for all other cards (069-073, 076-079, 081-096, 098-102).

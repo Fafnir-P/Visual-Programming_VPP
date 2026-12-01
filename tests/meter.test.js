@@ -54,5 +54,41 @@ ok(s.waitMs === 1000 && s.accounting === 'uncertain', 'waits add up; no usage st
 ok(run('startGeneration(); endGeneration()') >= 0, 'default clock works');
 ok(J(run('TASK_TIME_FIELDS')) === J(['firstCardPlacedAt', 'previewAcceptedAt']) && !('taskMs' in s), 'task time: field names only, not measured');
 
+// Purpose split (summary vs generation). Old fields keep describing generation only.
+run('resetMeter(); recordUsage({ input: 100, output: 20 })');
+const before = J(run('(() => { const s = summary(); return [s.inputTokens, s.outputTokens, s.totalTokens, s.waitMs, s.accounting]; })()'));
+run('recordUsage({ input: 150, output: 40, purpose: "summary" }); recordWait("summary", 4200)');
+s = run('summary()');
+ok(J([s.inputTokens, s.outputTokens, s.totalTokens, s.waitMs, s.accounting]) === before, 'summary usage leaves generation fields unchanged', J(s));
+ok(s.byPurpose.summary.input === 150 && s.byPurpose.summary.output === 40 && s.byPurpose.summary.calls === 1 && s.byPurpose.summary.waitMs === 4200 && s.byPurpose.summary.accounting === 'reported', 'byPurpose.summary', J(s.byPurpose));
+ok(s.byPurpose.generation.input === 100 && s.byPurpose.generation.calls === 1 && s.byPurpose.generation.waitMs === null, 'byPurpose.generation; summary wait is not generation wait', J(s.byPurpose));
+ok(s.allTokens === 310, 'allTokens sums both purposes', s.allTokens);
+
+// Summary wait is separate; generation wait still comes from endGeneration or recordWait('generation').
+run('resetMeter(); startGeneration(0); endGeneration(500); recordWait("summary", 100); recordWait("generation", 50); recordWait("summary", -1); recordWait("summary", NaN)');
+s = run('summary()');
+ok(s.waitMs === 550 && s.byPurpose.summary.waitMs === 100, 'waits stay apart; bad values ignored', J(s.byPurpose));
+
+// A retry is a second summary call.
+run('resetMeter(); recordUsage({ input: 10, output: 0, purpose: "summary" }); recordUsage({ input: 10, output: 5, purpose: "summary" })');
+ok(run('summary()').byPurpose.summary.calls === 2, 'retry counts as 2 summary calls');
+
+// Abandoned (Go back): record kept, tokens uncertain, allTokens null.
+run('resetMeter(); recordUsage({ purpose: "summary", status: "abandoned" })');
+s = run('summary()');
+ok(s.byPurpose.summary.calls === 1 && s.byPurpose.summary.abandoned === 1 && s.byPurpose.summary.accounting === 'uncertain' && s.byPurpose.summary.input === null, 'abandoned summary is kept as uncertain', J(s.byPurpose));
+ok(s.allTokens === null, 'allTokens null when a summary call is uncertain');
+run('resetMeter(); recordUsage({ input: 100, output: 20 }); recordUsage({ purpose: "summary" })');
+ok(run('summary()').allTokens === null && run('summary()').totalTokens === 120, 'uncertain part: allTokens null, generation total intact');
+
+// No summary calls: allTokens is the generation total. Empty meter: null (unknown, not 0).
+run('resetMeter(); recordUsage({ input: 7, output: 3 })');
+ok(run('summary()').allTokens === 10 && run('summary()').byPurpose.summary.calls === 0, 'no summary calls: allTokens = generation');
+run('resetMeter()');
+s = run('summary()');
+ok(s.allTokens === null && s.byPurpose.summary.accounting === 'uncertain' && s.byPurpose.summary.waitMs === null, 'empty meter: allTokens null');
+run('resetMeter(); recordUsage({ input: 1, output: 1, purpose: "bogus", status: "bogus" })');
+ok(run('summary()').byPurpose.generation.calls === 1, 'unknown purpose counts as generation');
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

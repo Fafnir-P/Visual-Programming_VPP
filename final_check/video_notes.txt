@@ -1,0 +1,33 @@
+evaluation_video.mp4 notes
+==========================
+File: evaluation_video.mp4 (project root). 1280x720, 20 fps, H.264, no audio, duration 185.5 s.
+
+How it was made
+- Scratch Electron script (outside the project, C:\Users\Leyang\vidscratch\record.js) loads the REAL main.js with a temp
+  profile, drives it with real mouse and keyboard events (Chromium DevTools Input.dispatch*), and records the window with
+  ffmpeg gdigrab (ffmpeg-static installed in the scratch folder, not in the project).
+- Captions, slides and the red cursor marker are overlays injected into the page at record time. No project source was edited.
+- No key was read, typed or shown. The key box is empty on camera. No model call was made.
+
+Segments (seconds)
+ 0-10    Title slide: what the app is.
+ 10-19   App opens, sign-in dialog, "Continue without login", default Start card.
+ 19-36   Sidebar categories (UI, Data, Logic, Triggers, ...) and Add buttons: Ask for a number, Calculate Percentage,
+         Format Currency, Ask for a short text, Finish the app (End card).
+ 36-52   Sidebar hidden, cards dragged into place; flow chart on the right follows.
+ 52-84   Press-and-drag linking with snap: Start -> number, number -> percentage (green), a refused link
+         (number into text: red port + error toast), percentage -> currency.
+ 84-97   Hover 2 s: large explain card.
+ 97-108  Keyboard: Tab between cards, 2 s focus card, Esc.
+ 108-127 Generate: confirm dialog, then "Some things are missing" dialog (Go back and fix).
+ 127-137 Model tab: Bedrock API key box (empty, masked), region list, model list.
+ 137-185 Slides: tests (node 1705, python 169, 209/209 cards; Electron check 28 pass / 1 fail, fixed);
+         tokens (order task 0 vs about 982, -100%; request 2825 -> 1418, -50%; summary request about 17-19%;
+         retry 31.6-38.7% over the 20% line; all estimate chars/4); speed (100 cards about 0.7 ms) ; limits.
+
+Not shown
+- No AI summary result and no model call. The summary box of the confirm dialog is hidden by an injected style.
+- Cards were not dragged from the sidebar onto the canvas (Add buttons were used, then cards dragged on the canvas).
+- Touch, reduced motion, screen reader, 96-run user study: not done. The F2.5 fix was not re-checked in a real window.
+- Hover card sometimes stays open over the error toast (mouse rests on a port). Slide figures are copied from final_check files and the user's brief.
+- Window capture was 1280x720 at real window position; one Windows snap-layout flyout seen in earlier takes was avoided by parking the real cursor.

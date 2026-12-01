@@ -1,0 +1,49 @@
+WP1 notes (easy + short card texts)
+Sources: wp1_integrator_done.txt, texts/review_*.txt, review2_*.txt, revise*_done.txt
+
+1. WHAT WP1 DELIVERED
+- 209 cards, each with an "Easy name" (max 28 chars) and an "In short" text (max 100 chars, one sentence).
+- Cards.md: two new columns after Name ("Easy name", "In short"). 9 columns now.
+- card_templates/cards_md.py: reads columns by header name; error names the card if a column is missing or empty.
+- card_templates/ports_export.py: keeps the columns, adds easy/short to catalog entries.
+- card_templates/explain_export.py (new, has --check): writes prototype/explain.js (62540 bytes, cap 100 KB).
+- prototype/catalog.js and prototype/explain.js: generated files.
+- tests/test_explain_export.py (new, 14 tests). tests/test_ports.py updated for 9 columns.
+- Merge: 9 batches, 209 rows merged once, 0 skipped, 0 duplicate easy names.
+
+2. PER BATCH (writer / round-1 review / revise rounds / final approval)
+Writer: one writer worker per batch (names not recorded in the sources).
+- triggers (156-171): round 1 APPROVED. Revise 0. Approval: review_triggers.txt.
+- ai (192-201): round 1 APPROVED. Revise 0. Approval: review_ai.txt.
+- ui (001-034): CHANGES NEEDED (022, 025, 032). Revise 1 (revise1_done). APPROVED in round 2: review2_A.txt.
+- backend_a (035-068): CHANGES NEEDED (042, 043, 052, 054). Revise 2 used.
+  Round 2 (review2_A.txt) still wanted changes to 042 and 054. Revise round 2 (revise2_done.txt) applied them.
+  No third review. Text for 042 and 054 was taken from the reviewer. Final approval: review2_A.txt text + revise2_done.txt.
+- backend_b (069-102): CHANGES NEEDED (074, 075, 080, 097; 088/089/093 minor). Revise 1. APPROVED in round 2: review2_B.txt.
+- data (103-133): CHANGES NEEDED (116, 129). Revise 1. APPROVED in round 2: review2_B.txt.
+- logic (134-155): CHANGES NEEDED (136, 145). Revise 1 (revise1b_done). APPROVED in round 2: review2_C.txt.
+- integrations (172-191; fixed 186, 189, 191): CHANGES NEEDED. Revise 1 (revise1b_done). APPROVED in round 2: review2_C.txt.
+- navigation (202-209): CHANGES NEEDED (203, 204, 208). Revise 1 (revise1c_done). APPROVED in round 2: review2_C.txt.
+Max revise rounds used: 2 (backend_a only).
+
+3. CHECKS RUN (copied from the integrator file, run one at a time)
+- python -m unittest discover -s tests: 168 OK
+- python -m card_templates.testing: 209 of 209 pass
+- ports_export --check, templates_export --check, explain_export --check: all rc 0
+- node ports_logic 1247, request 84, meter 29, main_pure 87, settings 65: all 0 failed
+- Reviewers' script check on all 209 rows: easy <=28, short <=100, one sentence ending ".", no jargon-list word, no repeated easy name.
+- Last script check after revise round 2: 209 rows, 0 problems.
+
+4. NOT RUN / OPEN ISSUES
+- Not run: tests/flow.test.js, hover.test.js, summary.test.js (they belong to other work packages).
+- review_*.txt for 7 batches still say CHANGES NEEDED on line 1 (ui, backend_a, backend_b, data, logic, integrations, navigation; the integrator file says 6). Approval rests on review2_* files and the conductor message. The merge script no longer reads the review file.
+- ui and backend_b writers read the templates only in part. Reviewers checked the code.
+- review2_C did not read full code of integrations 172-188 and 190 (round 1 cleared them by docstrings and code).
+- backend_a 042: the reviser did not re-open the template source. It relied on review2_A.
+- navigation fixes (revise1c): code not re-read; relied on review_navigation.txt.
+- Jargon allow-list in the test is empty; no jargon word found.
+- Tests read Cards.md through a "| No. |" header; a table without it is ignored.
+- Minor optional notes left as is: 165 says "an entry" (one record), 168 "Does your steps", 154 default count 1.
+
+5. BLOCKER FOR activity.md
+None.

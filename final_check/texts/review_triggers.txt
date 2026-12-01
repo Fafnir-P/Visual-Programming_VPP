@@ -1,0 +1,6 @@
+APPROVED
+Batch triggers, cards 156-171, reviewed against card_templates/triggers/*.py and Visuallizer.md section 4.
+Meaning: all 16 match the code (start/end, 4 user actions, timer, app start, 4 data events, threshold, sequence, wait all, wait with timeout, repeat for each).
+Rules (scripted check): titles 13-27 chars (max 28); summaries 47-75 chars (max 100); all end with "."; no jargon-list word; no duplicate easy title across all final_check/texts/*.tsv.
+Plain words: ok.
+Optional, not required: 165 watches one chosen record (record_id), the summary says "an entry". 168 "Does your steps" reads a little off.

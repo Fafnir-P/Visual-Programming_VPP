@@ -1,0 +1,30 @@
+WP4 AI summary: notes (retry worker, review + verify)
+
+Reviewed against Visuallizer.md 2 F3, 3.8, 5, 6, 7. No code gaps found; no code edited in this round.
+
+Built (by earlier worker, verified now)
+- ai_summary.js: validateSummaryArgs (exact 3 fields), validateKeyArg (<=4096), buildSummaryBody (maxTokens 60, temp 0),
+  buildSummaryUrl (validated region + encodeURIComponent(modelId)), parseSummaryReply, readCapped (64 KB stream cap,
+  cancels reader), retry table (connection error / 5xx once after 1 s; timeout, abort, 429, 4xx never), 8 s timeout,
+  redirect:'error', abort(), newer call replaces older. Errors are codes only. Returns attempts + waitMs.
+- main.js: aiKey kept in main memory; ai:set-key, ai:summary (no key arg), ai:summary-abort all via handle()
+  (sender check). Key cleared on register/login/logout; logout aborts a running call.
+- preload.js: vpAI.setKey / summary / abort only.
+- prototype/summary.js: buildSummaryInput (600 cap, "... and N more steps"), fallbackSentence, token line, cache,
+  summaryBoxState (fallback labelled "Written by the app, not AI"; Continue disabled while asking).
+- prototype/meter.js: purpose (summary|generation), status (done|abandoned), recordWait, byPurpose, allTokens.
+
+Tests (run one at a time)
+- tests/meter.test.js 29/29; main_pure 87/87; summary 35/35; ports_logic 1247/1247; request 84/84; settings 65/65;
+  python -m unittest discover -s tests: 168 OK.
+- Tests cover: key never in results or console, abort -> aborted, no retry on timeout, 64 KB cap (stream, header,
+  no-stream, endless), redirect:'error'.
+
+Open questions
+1. Guest-key hop: for a guest the key reaches main once, through ai:set-key (renderer -> main). It is the only
+   time the page sends the key for summary. Accepted in plan (Q6); owner may confirm.
+2. WP5 must call vpAI.setKey on the key field change AND after login/key:load (main clears aiKey on login/register;
+   key:load sets it for signed-in users, but a guest key typed before login is dropped).
+3. key:load still returns the key to the page (existing behaviour, not changed).
+4. WP5 must record usage with purpose:'summary' and status:'abandoned' on Go back, and call vpAI.abort().
+5. Not run: real Bedrock call, Electron window. Token numbers are estimates (chars/4).

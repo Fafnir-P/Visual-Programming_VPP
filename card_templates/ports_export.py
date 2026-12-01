@@ -3,7 +3,7 @@
     python -m card_templates.ports_export          rewrite Cards.md and prototype/catalog.js
     python -m card_templates.ports_export --check  exit 1 if either file is out of date
 
-Cards.md keeps its rows (name, category, group, what it does); this module adds the port classes,
+Cards.md keeps its rows (name, easy name, in short, category, group, what it does); this module adds the port classes,
 the connection rules and the Inputs / Outputs columns. prototype/catalog.js is generated whole.
 """
 from __future__ import annotations
@@ -134,6 +134,7 @@ def build_cards_md(path: pathlib.Path = DEFAULT_PATH) -> str:
            "Ports are the places where a card takes data or a start signal in (inputs) or hands them on (outputs); "
            "cards are built by linking an output of one card to an input of another.\n\n")
     md += ("- Card numbers run in order through this file. They are working numbers and change when cards are added or removed.\n"
+           "- \"Easy name\" and \"In short\" are the plain words shown on the canvas; \"Name\" is the technical name and stays the card's identity.\n"
            "- Each card sits in exactly one category. The \"Group\" column is a sub-theme inside the category.\n"
            "- The ports come from the Python templates in `card_templates/` (the inputs and outputs of each card function). "
            "This file adds the class of each port. Both are kept in step by tests.\n"
@@ -179,10 +180,10 @@ def build_cards_md(path: pathlib.Path = DEFAULT_PATH) -> str:
     for _, label in CATEGORY_ORDER:
         cards = by_cat[label]
         md += f"## {label} ({len(cards)} cards)\n\n{traits[label]}\n\n"
-        md += "| No. | Name | Category | Group | What it does | Inputs | Outputs |\n| --- | --- | --- | --- | --- | --- | --- |\n"
+        md += "| No. | Name | Easy name | In short | Category | Group | What it does | Inputs | Outputs |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
         for c in cards:
             ports = ports_for_card(REGISTRY[c["name"]])
-            md += (f"| {c['number']:03d} | {c['name']} | {c['category']} | {c['group']} | {c['description']} | "
+            md += (f"| {c['number']:03d} | {c['name']} | {c['easy']} | {c['short']} | {c['category']} | {c['group']} | {c['description']} | "
                    f"{_ports_cell(ports['inputs'], 'in')} | {_ports_cell(ports['outputs'], 'out')} |\n")
         md += "\n"
     md += tail
@@ -248,7 +249,7 @@ def build_catalog_js(path: pathlib.Path = DEFAULT_PATH) -> str:
                     "multi": p["multi"], "implicit": p["implicit"]}
 
         entry = {"id": f"catalog_{r['number']:03d}", "number": r["number"], "category": cat_id[r["category"]],
-                 "group": r["group"], "title": r["name"], "description": r["description"], "role": spec.role,
+                 "group": r["group"], "title": r["name"], "easy": r["easy"], "short": r["short"], "description": r["description"], "role": spec.role,
                  "ports": {"inputs": [conv(p) for p in ports["inputs"]], "outputs": [conv(p) for p in ports["outputs"]]}}
         out.append("    " + _js(entry) + ("," if i < len(rows) - 1 else ""))
     out.append("];")

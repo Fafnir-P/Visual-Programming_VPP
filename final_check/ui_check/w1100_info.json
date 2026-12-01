@@ -1,0 +1,18 @@
+{
+ "hv": {
+  "hidden": false,
+  "text": "×Enter NumberAsk for a number - UI / Interface / Form InputsWhat it doesLets the user type or adjust a numeric value with optional min and max.Inputsvalue: Number, blue, optionalOutputsview: View, red"
+ },
+ "dlg": {
+  "text": "This program has 5 steps. It starts with Ask for a number, then Ask for a number and 1 more step, and ends with Show Money Nicely.",
+  "label": "Written by the app, not AI (no API key)",
+  "tokens": "Nothing is sent.",
+  "cont": false
+ },
+ "nodes": {
+  "cards": 5,
+  "flowBoxes": 13,
+  "col": "flex",
+  "canvasW": 460
+ }
+}

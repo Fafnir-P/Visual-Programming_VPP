@@ -1,0 +1,25 @@
+﻿WP1 integrator done (2026-11-23)
+
+Files changed (WP1 only):
+- Cards.md (Easy name + In short columns, all 209 cards merged from the 9 approved batches)
+- card_templates/cards_md.py (reads columns by header name; error names the card)
+- card_templates/ports_export.py (keeps columns, easy/short in CATALOG, intro line)
+- card_templates/explain_export.py (new, --check, 100 KB cap)
+- prototype/catalog.js, prototype/explain.js (generated; explain.js 62540 bytes)
+- tests/test_explain_export.py (new, 14 tests); tests/test_ports.py (9 columns)
+- scratch: final_check/wp1/merge_texts.py (merge tool), final_check/wp1/migrate.py (placeholder migration)
+
+Merge: all 9 batches (209 rows) merged once per conductor ruling (revise2_done.txt present). 0 rows skipped, 0 duplicate easy names.
+
+Results (run one at a time):
+- python -m unittest discover -s tests: 168 OK
+- python -m card_templates.testing: 209 of 209 pass
+- ports_export --check, templates_export --check, explain_export --check: all rc 0
+- node ports_logic 1247, request 84, meter 29, main_pure 87, settings 65: all 0 failed
+- Not run by me: tests/flow.test.js, hover.test.js, summary.test.js (other work packages).
+
+Open issues:
+- Review files review_*.txt for 6 batches still say CHANGES NEEDED on line 1; approval rests on review2_* files and the conductor message. Merge script no longer checks the review file.
+- backend_a 042 fix: reviser did not re-read template source (relied on review2_A).
+- Jargon allow-list in test is empty; no jargon word found.
+- Tests read Cards.md via a '| No. |' header; a table without that header is ignored.

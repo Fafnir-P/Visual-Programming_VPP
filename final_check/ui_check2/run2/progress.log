@@ -1,0 +1,30 @@
+F2.4 hover 2s opens large card | PASS | closed at 1.5s=true; opened after ~2009 ms; text(411 chars)="×Calculate Percentage Of TotalFind share of total - Backend Processing / CalculationsWhat it doesDivides a value by a sum and expresses the result as a percentage.Inputsvalue: Number, bluetotal: Number, blueOutputspercentage: Number, blue, optional, several li"
+F2 placement/opacity (manual criterion) | PASS | {"l":332,"t":250,"r":638,"b":723,"iw":1400,"ih":900,"bg":"rgb(255, 255, 255)","op":"1","z":"60"}
+F2.8 mouse leaves closes (300 ms grace) | PASS | open at +150ms=true; closed at +650ms=true
+F2.6/F2.8 Esc closes | PASS | open before=true; after Esc=false
+Tab reaches a canvas card | PASS | after 1 Tab presses focus is {"cls":"card","id":"","key":"node:node_1","title":"App Start","tag":"DIV"}
+keyboard | FAIL | cdp timeout Page.captureScreenshot
+F2.12 hover switch off = no hover card | PASS | state after click={"checked":false,"st":false,"delayDisabled":true}; card opened after 2.6 s hover=false
+F2.12 delay 0.5 s works | FAIL | setting {"v":"0.5","ms":500,"en":true}; opened after ~1407 ms
+F2.12 delay 4 s works | PASS | setting {"v":"4","ms":4000,"en":true}; closed at 3 s=true; opened after ~4918 ms
+F2.12 bad delay snaps back | PASS | 99 -> {"v":"4","ms":4000,"en":true}; abc -> {"v":"4","ms":4000,"en":true}
+F2.12 setting persists after restart | NOT RUN | wp5_notes: kept in memory only; not restarted here
+select while open | FAIL | cdp timeout Page.captureScreenshot
+F2.5 drag cancels pending timer | FAIL | moved card to {"x":120,"y":160} (was 40,120); card open during drag=true; open 2.6 s after release with mouse resting on the card=true
+F2.8 drag start closes an open card | FAIL | open before=true; open while dragging=true
+drag | FAIL | cdp timeout Page.captureScreenshot
+F1.1/F1.9 add card updates flow within a frame | PASS | boxes 5->6, cards 5->6, 2 frames after add took 2006.7 ms
+F1.4/F1.9 linking cards updates flow (via state edge + render; real port drag did not make an edge) | PASS | flow edges 6->7; real drag edges state 3; ports found [{"x":1020,"y":192,"cls":"port input-port cls-control","p":"_start"},{"x":1260,"y":192,"cls":"port output-port cls-control","p":"_done"}]
+flow update | FAIL | Error: cdp timeout Page.captureScreenshot
+    at Timeout._onTimeout (C:\Users\Leyang\Desktop\VISUAL_PROGRAMMING_PROJECT\final_check\ui_check2\run_check.js:62:187)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+F1.6 click flow box selects + scrolls to card | FAIL | box {"x":1158,"y":322,"label":"Step 7: Show money nicely. Problem: Needs: value (Number)"}; result {"sel":"node_7","sl":2140,"st":1165,"selClass":false,"cardSel":true}
+F1.7 flow keyboard (arrows, Enter, Esc) | PASS | one tab stop=1; focus after Down: Step 2: Ask for a number; after Right: Step 3: Ask for a number. Problem: App cannot wire: the name "number" is already used by Enter Number (node_2)...; Enter selected node_3; after Esc focus is BODY#.sidebar-open flow-op
+flow click/list | FAIL | TypeError: Cannot read properties of null (reading 'x')
+    at main (C:\Users\Leyang\Desktop\VISUAL_PROGRAMMING_PROJECT\final_check\ui_check2\run_check.js:341:20)
+    at async C:\Users\Leyang\Desktop\VISUAL_PROGRAMMING_PROJECT\final_check\ui_check2\run_check.js:456:9
+generate | FAIL | Error: cdp timeout Page.captureScreenshot
+    at Timeout._onTimeout (C:\Users\Leyang\Desktop\VISUAL_PROGRAMMING_PROJECT\final_check\ui_check2\run_check.js:62:187)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
